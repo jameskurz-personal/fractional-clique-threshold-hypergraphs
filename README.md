@@ -1,30 +1,24 @@
 # The Logarithmic Codegree Threshold for Fractional Clique Decompositions of Dense Hypergraphs
 
-**Author:** James Kurz ([james.kurz@gmail.com](mailto:james.kurz@gmail.com), ORCID [`0009-0005-1784-7675`](https://orcid.org/0009-0005-1784-7675)), Independent Researcher.
+**James Kurz** · Independent Researcher · [james.kurz@gmail.com](mailto:james.kurz@gmail.com) · [ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675)
 
-How full must a large higher-order network be before its multi-way connections can be covered evenly by a weighted mix of complete clusters of size $q$? Earlier bounds (Delcourt, Lesgourgues, and Postle, 2025; Kurz, 2026) pinned down the right power of $q$ in how many connections can be missing, yet left a logarithmic gap above the known structural barrier. This paper closes that logarithmic gap for every fixed group size $r \ge 3$, matching the true asymptotic threshold order up to a constant factor and certifying fourteen explicit lower-bound records in Lean 4 and C++/GMP.
+Earlier bounds on weighted clique covers of dense higher-order networks identified the right power of the clique size in how many multi-way connections can be missing, yet left a logarithmic gap above the known structural barrier. We close that logarithmic gap for every fixed hypergraph uniformity, matching the true asymptotic order up to a constant factor. Along the way, we show that two longstanding conjectures of Glock, Kühn, and Osthus cannot both hold, and certify fourteen explicit rational lower-bound records in both Lean 4.37.0 and standalone C++/GMP.
 
-## Main Results
+[Read the paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Lean 4 formalization](lean/) · [Exact verifiers](scripts/) · [Companion clique-factor reductions](https://github.com/jameskurz-personal/hypergraph-hajnal-szemeredi-reductions)
 
-1. **Sharp asymptotic order for every fixed $r \ge 3$ (Theorem 1.1).** For every fixed integer $r \ge 3$, there exist constants $0 < c_r < C_r$ and an integer $q_0(r)$ such that for all $q \ge q_0(r)$,
+## Main results
+
+1. **Sharp logarithmic order for every fixed $r \ge 3$ (Theorem 1.1).** There exist constants $0 < c_r < C_r$ and $q_0(r)$ such that for all $q \ge q_0(r)$,
    $$1 - C_r \frac{\log q}{q^{r-1}} \;\le\; \delta_{r-1}^*(K_q^{(r)}) \;\le\; 1 - c_r \frac{\log q}{q^{r-1}}.$$
-   Every simple $r$-graph on $n \ge n_0(r, q)$ vertices ($n \ge q^{10}$ for $r = 3$ with $c_3 = 10^{-34}$; $n \ge q^{12r}$ for $r \ge 4$) with maximum missing $(r-1)$-degree at most $c_r n \log(q)/q^{r-1}$ admits a fractional $K_q^{(r)}$-decomposition.
+   Every simple $r$-graph on $n \ge n_0(r, q)$ vertices ($n \ge q^{10}$ for $r = 3$ with $c_3 = 10^{-34}$; $n \ge q^{12r}$ for $r \ge 4$) whose missing $(r-1)$-degree is at most $c_r n \log(q)/q^{r-1}$ admits a fractional $K_q^{(r)}$-decomposition.
+2. **Near-perfect integral packings and the Glock–Kühn–Osthus constraint (Corollaries 1.2 and 1.3).** Combined with Rödl–Schacht–Siggers–Tokushige (2007) and Lo–Zhao (2018), three thresholds (finding one copy of $K_q^{(r)}$, packing edge-disjoint copies covering all but $o(n^r)$ edges, and finding a fractional decomposition) all share the exact deficit order $\Theta_r(\log q / q^{r-1})$. Consequently, Conjectures 4.4 and 4.5 of Glock, Kühn, and Osthus (`arXiv:2008.00926v3`) cannot both hold: if the exact integral decomposition threshold sits at $1 - O_r(q^{-(r-1)})$, it must strictly exceed the fractional threshold for large $q$.
+3. **Approximate uniform samplers (Theorem 1.5).** At missing codegree $c_r n \log(q)/q^{r-1}$, there is a probability distribution on $q$-cliques covering every edge with probability $(1 + O_r(q^{-4/5})) \binom{q}{r}/|E(G)|$, seed-free for all $r \ge 4$ (requiring bad-vertex seeding at $r = 3$).
+4. **Fourteen Lean- and GMP-certified rational lower bounds (Theorem 1.6 & Proposition 6.2).** Using balanced blow-up constructions and exact Farkas duality, we recover $3/4$ for $K_4^{(3)}$ and certify thirteen new explicit lower bounds for $r = 3$ ($5 \le q \le 12$, valid for all part sizes $s \ge 2$) and $r = 4$ ($5 \le q \le 9$, valid for all $s \ge 3$):
 
-2. **Near-perfect integral $K_q^{(r)}$-packings and Glock–Kühn–Osthus constraint (Corollaries 1.2 and 1.3).** Combining Theorem 1.1 with Rödl, Schacht, Siggers, and Tokushige (2007), every $n$-vertex $r$-graph with $\delta_{r-1}(G) \ge (1 - c_r \log q / q^{r-1})n$ contains edge-disjoint copies of $K_q^{(r)}$ covering all but $o(n^r)$ edges, and this logarithmic order is sharp. Together with Lo and Zhao (2018), the thresholds for one copy, a near-perfect integral packing, and a fractional decomposition all share deficit $\Theta_r(\log q / q^{r-1})$. If the exact integral decomposition threshold satisfies $1 - \delta_{r-1}(K_q^{(r)}) = O_r(q^{-(r-1)})$, then $\delta_{r-1}(K_q^{(r)}) > \delta_{r-1}^*(K_q^{(r)})$ for large $q$; in particular, Conjectures 4.4 and 4.5 of Glock, Kühn, and Osthus (`arXiv:2008.00926v3`) cannot both hold.
-
-3. **Seed-free approximate decompositions (Theorem 1.5).** For every fixed $r \ge 3$ and $q \ge q_0(r)$, at missing codegree $c_r n \log(q)/q^{r-1}$ there is a probability law on $q$-cliques covering every present $r$-edge with probability $(1 + O_r(q^{-4/5})) \binom{q}{r} / |E(G)|$. For $r \ge 4$, the sampler requires no bad-vertex seeding; for $r = 3$, the two-variable drift inequality tightens at $a = r - 2 = 1$ and requires bad-vertex seeding.
-
-4. **Certified blow-up dual lower bounds for $r = 3$, $4 \le q \le 12$ (Theorem 1.6).** We recover the $3/4$ lower bound for $K_4^{(3)}$ (which also follows via a link lift of Graham's 1970 graph triangle obstruction; cf. Delcourt, Henderson, Lesgourgues, and Postle, `arXiv:2508.20819v2`) via a balanced blow-up with 100% allowed-edge coverage, and establish explicit GMP- and Lean-certified rational lower bounds for $5 \le q \le 12$ (`6/7` through `24/25`, the strongest explicit values we found as of December 2026) via disjoint-union extra-vertex amplification ($B_0 \sqcup E_t$) and 8-class profile Farkas duality, valid for every finite balanced part size $s \ge 2$:
-
-   | $q$ | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-   |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-   | $\delta_2^*(K_q^{(3)}) \ge$ | $3/4$ | $6/7$ | $10/11$ | $12/13$ | $15/16$ | $17/18$ | $19/20$ | $22/23$ | $24/25$ |
-
-   In Section 6.3 (Proposition 6.2), the same framework with Rule-B amplification ($4$-uniform blow-ups forbidding $(4)$, $(2,2)$, and a $D = 1$ base $B_0$) gives five GMP-, Python-, and Lean-certified lower bounds for $r = 4$, valid for all $s \ge 3$ with 100% allowed-$4$-edge coverage (bringing the total to 14 Lean 4 kernel-verified explicit lower-bound records across $r = 3$ and $r = 4$):
-
-   | $q$ | 5 | 6 | 7 | 8 | 9 |
-   |---:|---:|---:|---:|---:|---:|
-   | $\delta_3^*(K_q^{(4)}) \ge$ | $9/10$ | $13/14$ | $23/24$ | $37/38$ | $45/46$ |
+| Uniformity $r$ | Certified lower bounds on $\delta_{r-1}^*(K_q^{(r)})$ |
+| :--- | :--- |
+| $r = 3$ ($q = 4, \dots, 12$) | $3/4,\; 6/7,\; 10/11,\; 12/13,\; 15/16,\; 17/18,\; 19/20,\; 22/23,\; 24/25$ |
+| $r = 4$ ($q = 5, \dots, 9$) | $9/10,\; 13/14,\; 23/24,\; 37/38,\; 45/46$ |
 
 ## Scope
 
@@ -39,7 +33,7 @@ How full must a large higher-order network be before its multi-way connections c
 - `scripts/verify_witnesses_exact.py`, `scripts/verify_r4_witnesses_exact.py`: Pure-Python, zero-dependency exact integer verifiers for all nine $r = 3$ witnesses ($4 \le q \le 12$, $< 0.1$ s) and all five $r = 4$ Rule-B witnesses ($5 \le q \le 9$, $< 0.2$ s), including exhaustive clique-by-clique checks for $r = 3$ ($4 \le q \le 7$) and $r = 4$ ($q = 5, 6$).
 - `scripts/verify_witnesses_gmp.cpp`, `scripts/verify_r4_witnesses_gmp.cpp`: Standalone zero-shared-code C++/GMP exact verifiers for the same $r = 3$ and $r = 4$ witnesses.
 - `data/record_witnesses_q4_to_q12.json`, `data/record_r4_witnesses.json`, `data/verify_witnesses_gmp.txt`, `data/verify_r4_witnesses_gmp.txt`: Complete base edge lists, dual vectors, and exact C++/GMP verification receipts for $r = 3$ ($4 \le q \le 12$) and $r = 4$ ($5 \le q \le 9$).
-- `lean/`: Companion Lean 4.37.0 formalization (`FractionalCliqueThreshold`, Mathlib `v4.37.0`; 6 `.lean` files, 2,402 lines, 96 audited declarations in `Audit.lean`, zero `sorry`, zero `native_decide`, standard axioms only) verifying the hypergraph Farkas duality theorem, all 14 explicit blow-up dual lower-bound certificates ($r = 3$, $4 \le q \le 12$ in `CertifiedWitnesses.lean` and $r = 4$, $5 \le q \le 9$ plus exact $D = 1$ triple codegree for `SQS(8)`, `MaxPack(12)`, `SQS(20)`, and `SQS(32)` in `CertifiedWitnessesR4.lean`), the exact reciprocal residual and correction weight identities, $q$-subset resampling mass preservation, the hypercontractivity fourth-moment step, and the $L^1$–$L^2$–$L^4$ Hölder positive-part bound $1/(2 \cdot 3^r)$.
+- `lean/`: Companion Lean 4.37.0 formalization (`FractionalCliqueThreshold`, Mathlib `v4.37.0`; 6 `.lean` files, 2,402 lines, 96 checked declarations in `Audit.lean`, zero `sorry`, zero `native_decide`, standard axioms only) verifying the hypergraph Farkas duality theorem, all 14 explicit blow-up dual lower-bound certificates ($r = 3$, $4 \le q \le 12$ in `CertifiedWitnesses.lean` and $r = 4$, $5 \le q \le 9$ plus exact $D = 1$ triple codegree for `SQS(8)`, `MaxPack(12)`, `SQS(20)`, and `SQS(32)` in `CertifiedWitnessesR4.lean`), the exact reciprocal residual and correction weight identities, $q$-subset resampling mass preservation, the hypercontractivity fourth-moment step, and the $L^1$–$L^2$–$L^4$ Hölder positive-part bound $1/(2 \cdot 3^r)$.
 - `verify_all.sh`: One-command reproducibility script.
 
 ## Quick Verification
@@ -56,9 +50,16 @@ To also compile and run the standalone C++/GMP witness verifier and build and ke
 ./verify_all.sh
 ```
 
+## Program Context
+
+Closing the $\log q$ factor in $\delta_{r-1}^*(K_q^{(r)})$ for every fixed uniformity $r \ge 3$ links two parts of **Program IV (Absorbers, Fractional Decompositions & Hypergraph Factors)** ([`program-design-thresholds`](https://github.com/jameskurz-personal?tab=repositories&q=topic:program-design-thresholds)): it sharpens the $r - 1$ codegree exponent from [`hypergraph-fractional-clique-decompositions`](https://github.com/jameskurz-personal/hypergraph-fractional-clique-decompositions) and supplies the fractional bound fed into [`hypergraph-hajnal-szemeredi-reductions`](https://github.com/jameskurz-personal/hypergraph-hajnal-szemeredi-reductions) for spanning clique factors and equitable colorings.
+
+Other repositories in Program IV cover clique absorbers ([`clique-absorber-density`](https://github.com/jameskurz-personal/clique-absorber-density), [`absorber-density-barriers`](https://github.com/jameskurz-personal/absorber-density-barriers)), partite pair-marginal extension ([`pair-marginal-extension-partite-cliques`](https://github.com/jameskurz-personal/pair-marginal-extension-partite-cliques)), graph decompositions ([`fractional-clique-decompositions-graphs`](https://github.com/jameskurz-personal/fractional-clique-decompositions-graphs)), and random hypergraph decompositions ([`random-hypergraph-decompositions`](https://github.com/jameskurz-personal/random-hypergraph-decompositions)). See [`jameskurz-personal`](https://github.com/jameskurz-personal/jameskurz-personal) for all six programs.
+
 ## About
 
 The proofs, case analyses, and adversarial cross-checks in this repository were developed with AI assistance and checked against independent deterministic verifiers. This manuscript has not undergone external peer review, and the author has not line-checked every step by hand. Finite scripts and Lean modules check the local inequalities, algebraic identities, and explicit lower-bound certificates; the asymptotic proofs rest on the mathematical arguments in `paper/paper.pdf`.
 
 - Code, scripts, data, and Lean 4 formalization: [MIT License](LICENSE).
-- Manuscript (`paper/paper.tex`, `paper/paper.pdf`): [CC BY 4.0](paper/LICENSE.md).
+- Manuscript (`paper/paper.tex`, `paper/paper.pdf`): [CC BY 4.0](paper/LICENSE.md). Citation metadata: [CITATION.cff](CITATION.cff).
+- Archival records: [Zenodo Concept DOI 10.5281/zenodo.25776683](https://doi.org/10.5281/zenodo.25776683) and [Hexagon 2612.11926](https://hexagonmath.org/2612.11926).
