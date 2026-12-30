@@ -2,7 +2,7 @@
 
 **Author:** James Kurz ([james.kurz@gmail.com](mailto:james.kurz@gmail.com), ORCID [`0009-0005-1784-7675`](https://orcid.org/0009-0005-1784-7675)), Independent Researcher.
 
-How dense must a large $r$-uniform hypergraph be so that its edges can be covered evenly by a nonnegative weighting of its $q$-cliques? Earlier upper bounds on the minimum $(r-1)$-degree threshold $\delta_{r-1}^*(K_q^{(r)})$ reached $1 - \Omega_r(q^{-(r-1+\varepsilon)})$ (Delcourt, Lesgourgues, and Postle, 2025) and the polynomial exponent $1 - \kappa_r / q^{r-1}$ (Kurz, Dec 29, 2026, Zenodo:25760524 / Hexagon:2612.11358v1), leaving a logarithmic gap above the known $K_q^{(r)}$-free blow-up obstruction (Glock, Kühn, Lo, and Osthus; Kostochka, Mubayi, and Verstraëte; Lo and Zhao). This paper closes that logarithmic gap for every fixed uniformity $r \ge 3$.
+How full must a large higher-order network be before its multi-way connections can be covered evenly by a weighted mix of complete clusters of size $q$? Earlier bounds (Delcourt, Lesgourgues, and Postle, 2025; Kurz, 2026) pinned down the right power of $q$ in how many connections can be missing, yet left a logarithmic gap above the known structural barrier. This paper closes that logarithmic gap for every fixed group size $r \ge 3$, matching the true asymptotic threshold order up to a constant factor and certifying fourteen explicit lower-bound records in Lean 4 and C++/GMP.
 
 ## Main Results
 
