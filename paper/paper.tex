@@ -1,0 +1,1052 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!45!black,urlcolor=blue!55!black]{hyperref}
+
+\allowdisplaybreaks
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title[Logarithmic Threshold for Fractional Clique Decompositions]{The Logarithmic Codegree Threshold for Fractional Clique Decompositions of Dense Hypergraphs}
+
+\author{James Kurz}
+\address{Independent Researcher}
+\email{james.kurz@gmail.com}
+\thanks{ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Code and formal verification artifacts are released under the MIT License; this manuscript is licensed under CC BY 4.0.}
+
+\date{December 30, 2026}
+
+\subjclass[2020]{Primary 05C65, 05C70; Secondary 05B07, 05D40}
+\keywords{Hypergraph decomposition, fractional clique decomposition, codegree threshold, design theory, Farkas duality}
+
+\begin{document}
+
+\begin{abstract}
+For fixed integers $r \ge 3$ and $q > r$, let $\delta_{r-1}^*(K_q^{(r)})$ denote the asymptotic minimum $(r-1)$-degree threshold guaranteeing that a dense $r$-uniform hypergraph admits a fractional $K_q^{(r)}$-decomposition. We close the logarithmic gap in this threshold for every fixed uniformity $r \ge 3$: there exist constants $0 < c_r < C_r$ and an integer $q_0(r)$ such that
+\[
+1 - C_r \frac{\log q}{q^{r-1}} \;\le\; \delta_{r-1}^*(K_q^{(r)}) \;\le\; 1 - c_r \frac{\log q}{q^{r-1}}
+\qquad\text{for all } q \ge q_0(r).
+\]
+As an immediate consequence via the fractional-to-integral hypergraph packing theorem of R\"odl, Schacht, Siggers, and Tokushige, every $n$-vertex $r$-graph with $\delta_{r-1}(G) \ge (1 - c_r \log(q)/q^{r-1})n$ admits edge-disjoint copies of $K_q^{(r)}$ covering all but $o(n^r)$ edges, and this logarithmic order is sharp. In particular, the thresholds for containing one copy of $K_q^{(r)}$, a near-perfect integral packing, and a fractional decomposition all share deficit $\Theta_r(\log q / q^{r-1})$, and Conjectures~4.4 and~4.5 of Glock, K\"uhn, and Osthus cannot both hold for fixed $r \ge 3$. We also prove seed-free approximate fractional decompositions with relative error $O_r(q^{-4/5})$ at the same scale. For finite $q$, disjoint-union extra-vertex amplification recovers $\delta_2^*(K_4^{(3)}) \ge 3/4$ (Graham, 1970) and establishes GMP- and Lean-certified rational lower bounds $\delta_2^*(K_q^{(3)}) \ge 6/7, 10/11, 12/13, 15/16, 17/18, 19/20, 22/23, 24/25$ for $5 \le q \le 12$, while Rule-B amplification gives GMP- and Lean-certified bounds $\delta_3^*(K_q^{(4)}) \ge 9/10, 13/14, 23/24, 37/38, 45/46$ for $r = 4$ and $5 \le q \le 9$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+An $r$-uniform hypergraph (or $r$-graph) $G = (V, E)$ admits a \emph{fractional $K_q^{(r)}$-decomposition} if there exist nonnegative real weights $w_Q \ge 0$ assigned to the $q$-cliques $Q \subseteq V$ of $G$ such that
+\[
+\sum_{\substack{Q \in \mathcal{K}_q(G) \\ e \subseteq Q}} w_Q = 1 \qquad\text{for every } e \in E(G).
+\]
+Here $\mathcal{K}_q(G)$ denotes the family of $q$-element subsets of $V(G)$ inducing a complete $r$-graph $K_q^{(r)}$. Writing $\delta_{r-1}(G)$ for the minimum $(r-1)$-degree (minimum codegree) of $G$, the \emph{fractional $K_q^{(r)}$-decomposition threshold} is
+\[
+\delta_{r-1}^*(K_q^{(r)}) := \limsup_{n \to \infty} \sup\Bigl\{ \frac{\delta_{r-1}(G)}{n} : |V(G)| = n,\ G \text{ has no fractional } K_q^{(r)}\text{-decomposition} \Bigr\}.
+\]
+
+Fractional decompositions occupy a central position in modern design theory and extremal combinatorics. Following Keevash's proof of the existence of designs~\cite{Keevash2014} and the iterative absorption method of Glock, K\"uhn, Lo, and Osthus~\cite{GKLO2023}, a standard route from minimum codegree conditions to exact integer $K_q^{(r)}$-decompositions combines a fractional decomposition (which by Kahn's nibble~\cite{Kahn1996}, Yuster's rounding~\cite{Yuster2005} for graphs, and the hypergraph packing theorem of R\"odl, Schacht, Siggers, and Tokushige~\cite{RSST2007} produces an almost-complete packing) with an absorber. Dukes~\cite{Dukes2012} gave the first nontrivial codegree upper bounds for fractional clique decompositions of hypergraphs using Johnson-scheme eigenvalues. Barber, K\"uhn, Lo, Montgomery, and Osthus~\cite{BKLMO2017} established $\delta_{r-1}^*(K_q^{(r)}) \le 1 - c_r q^{-(2r-1)}$ for general uniformities, while Montgomery~\cite{Montgomery2019} proved the graph bound $\delta^*(K_q) \le 1 - c/q$ for $r = 2$. Delcourt, Lesgourgues, and Postle~\cite{DLP2025} improved the hypergraph threshold to $\delta_{r-1}^*(K_q^{(r)}) \le 1 - c_{r,\varepsilon} q^{-(r-1+\varepsilon)}$, and the author's companion paper~\cite{Kurz2026Exp} established the sharp polynomial exponent $1 - \kappa_r / q^{r-1}$ while leaving the logarithmic factor open.
+
+On the lower-bound side, $K_q^{(r)}$-free blow-ups already give $\delta_{r-1}^*(K_q^{(r)}) \ge 1 - C_r \log q / q^{r-1}$ (see~\cite{GKLO2023} after Definition~1.5, adapting Kostochka, Mubayi, and Verstra\"ete~\cite{KMV2014}; compare also Lo and Zhao~\cite{LZ2018} for the codegree threshold to contain a single copy of $K_q^{(r)}$). The advance of the present paper is the matching upper bound $\delta_{r-1}^*(K_q^{(r)}) \le 1 - c_r \log q / q^{r-1}$ for every fixed $r \ge 3$ and $q \ge q_0(r)$, closing the logarithmic gap in the fractional codegree threshold.
+
+A sharp distinction must be maintained between fractional and integral thresholds. Henderson and Postle~\cite{HP2025} (Theorem~1.6) transfer fractional bounds to exact divisible $K_q^{(r)}$-decompositions via iterative absorption, but their threshold contains a separate $1 - c_r/\binom{q}{r-1}$ term (and in general absorber codegree bounds cap exact transfer well above the logarithmic scale). Thus Theorem~\ref{thm:main} concerns the \emph{fractional} threshold $\delta_{r-1}^*(K_q^{(r)})$ and does not automatically transfer the logarithmic gain to divisible integral designs; however, it immediately determines the logarithmic threshold for near-perfect integral packings (Corollary~\ref{cor:packing}) and constrains the relation between integral and fractional thresholds (Corollary~\ref{cor:gko}).
+
+\subsection{Main results}
+
+All logarithms in this paper are natural. For a simple $r$-graph $G$ on $n$ vertices, write $F = \binom{V(G)}{r} \setminus E(G)$ for its complement (the missing $r$-graph) and $\Delta_{r-1}(F)$ for the maximum $(r-1)$-degree of $F$. Note that $\Delta_{r-1}(F) \le \alpha n$ is equivalent to $\delta_{r-1}(G) \ge (1 - \alpha)n - (r-1)$.
+
+\begin{theorem}[Sharp logarithmic order for every fixed uniformity $r \ge 3$]\label{thm:main}
+For every fixed integer $r \ge 3$, there exist constants $0 < c_r < C_r$ and an integer $q_0(r)$ such that for all integers $q \ge q_0(r)$,
+\begin{equation}\label{eq:main-theta}
+1 - C_r \frac{\log q}{q^{r-1}} \;\le\; \delta_{r-1}^*(K_q^{(r)}) \;\le\; 1 - c_r \frac{\log q}{q^{r-1}}.
+\end{equation}
+More explicitly, for every $q \ge q_0(r)$ and every $n \ge n_0(r,q)$ (with $n_0(3,q) = q^{10}$, $c_3 = 10^{-34}$, and $n_0(r,q) = q^{12r}$ for $r \ge 4$), every simple $r$-graph $G$ on $n$ vertices with $\Delta_{r-1}(F) \le c_r n \log(q)/q^{r-1}$ admits a fractional $K_q^{(r)}$-decomposition.
+\end{theorem}
+
+Thus $1 - \delta_{r-1}^*(K_q^{(r)}) = \Theta_r(\log q / q^{r-1})$ for fixed $r \ge 3$ and $q \ge q_0(r)$. Two consequences follow directly from Theorem~\ref{thm:main}.
+
+\begin{corollary}[Near-perfect integral $K_q^{(r)}$-packings at the logarithmic scale]\label{cor:packing}
+Fix an integer $r \ge 3$, and let $0 < c_r < C_r$ and $q_0(r)$ be as in Theorem~\ref{thm:main}. For every fixed $q \ge q_0(r)$, every simple $r$-graph $G$ on $n$ vertices with $\delta_{r-1}(G) \ge (1 - c_r \log(q)/q^{r-1})n$ contains edge-disjoint copies of $K_q^{(r)}$ covering all but $o(n^r)$ edges as $n \to \infty$. This logarithmic order is sharp: at $\delta_{r-1}(G) \ge (1 - C_r \log(q)/q^{r-1})n$, there exist arbitrarily large $r$-graphs containing no copy of $K_q^{(r)}$ at all.
+\end{corollary}
+
+\begin{proof}
+For large $n$, Theorem~\ref{thm:main} yields a fractional $K_q^{(r)}$-decomposition of $G$, hence a fractional $K_q^{(r)}$-packing of total weight $|E(G)|/\binom{q}{r}$. By the theorem of R\"odl, Schacht, Siggers, and Tokushige~\cite{RSST2007}, the integral and fractional $K_q^{(r)}$-packing numbers of an $n$-vertex $r$-graph differ by $o(n^r)$ as $n \to \infty$, yielding edge-disjoint copies of $K_q^{(r)}$ covering all but $o(n^r)$ edges. Sharpness follows from Proposition~\ref{prop:lower}.
+\end{proof}
+
+Combined with Lo and Zhao~\cite{LZ2018}, Corollary~\ref{cor:packing} shows that for every fixed $r \ge 3$ and $q \ge q_0(r)$, the minimum codegree thresholds for containing a single copy of $K_q^{(r)}$, for a near-perfect integral $K_q^{(r)}$-packing, and for a fractional $K_q^{(r)}$-decomposition all share the same deficit order $\Theta_r(\log q / q^{r-1})$.
+
+\begin{corollary}[Constraint on integral versus fractional thresholds]\label{cor:gko}
+Fix an integer $r \ge 3$, and let $\delta_{r-1}(K_q^{(r)})$ denote the asymptotic minimum $(r-1)$-degree threshold for exact divisible integral $K_q^{(r)}$-decompositions. If $1 - \delta_{r-1}(K_q^{(r)}) = O_r(q^{-(r-1)})$, then $\delta_{r-1}(K_q^{(r)}) > \delta_{r-1}^*(K_q^{(r)})$ for all sufficiently large $q$. In particular, Conjectures~4.4 and~4.5 of Glock, K\"uhn, and Osthus~\cite{GKO2020} cannot both hold.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:main}, $1 - \delta_{r-1}^*(K_q^{(r)}) \ge c_r \log(q)/q^{r-1}$ for all $q \ge q_0(r)$, which strictly exceeds $O_r(q^{-(r-1)})$ for large $q$.
+\end{proof}
+
+\begin{remark}[Scale of $q_0(r)$]\label{rem:q0}
+No attempt is made to optimize $c_r$ or $q_0(r)$. In the proof for $r = 3$ (Section~\ref{sec:exact-r3}), the parameter $L = q^{10^{-10}}$ is required to dominate fixed powers of $\log q$, which holds only for astronomically large $q$ (for instance, $q^{10^{-10}} > \log^2 q$ requires $q > \exp(5 \times 10^{11})$). The general proof for $r \ge 4$ (Section~\ref{sec:exact-r4}) has a similar asymptotic threshold $q_0(r)$.
+\end{remark}
+
+Before establishing exact fractional decompositions, we prove an approximate theorem using a shorter, seed-free discounted sequential sampler for $r \ge 4$ (and bad-vertex seeding for $r = 3$).
+
+\begin{theorem}[Approximate fractional decompositions at the logarithmic scale]\label{thm:approx}
+Fix an integer $r \ge 3$. There exist $c_r > 0$ and $q_0(r)$ such that for every $q \ge q_0(r)$ and every $n \ge q^{12r}$ (or $n \ge q^{10}$ when $r = 3$), if a simple $r$-graph $G$ on $n$ vertices has missing $r$-graph $F$ satisfying $\Delta_{r-1}(F) \le c_r n \log(q)/q^{r-1}$, then there is a probability distribution on $\mathcal{K}_q(G)$ such that
+\[
+\Prb(e \subseteq Q) = \bigl(1 + O_r(q^{-4/5})\bigr) \frac{\binom{q}{r}}{|E(G)|}
+\qquad\text{uniformly for all } e \in E(G).
+\]
+\end{theorem}
+
+At small $q$, the asymptotic upper bound does not apply, and explicit blow-up lower bounds clarify the finite behavior of $\delta_2^*(K_q^{(3)})$. For $q = 4$, the bound $\delta_2^*(K_4^{(3)}) \ge 3/4$ already follows by a link lift of Graham's 1970 graph triangle obstruction (Graham's addendum to Nash-Williams~\cite{NashWilliams1970}; cf.\ Delcourt, Henderson, Lesgourgues, and Postle~\cite{DHLP2025}, p.~1). Using balanced blow-up Farkas duality and disjoint-union extra-vertex amplification $B_0 \sqcup E_t$, we recover the $3/4$ lower bound for $K_4^{(3)}$ via a balanced blow-up with 100\% allowed-edge coverage, and establish explicit GMP- and Lean-certified rational lower bounds for $5 \le q \le 12$ ($6/7$ through $24/25$, the strongest explicit values we found as of December~2026).
+
+\begin{theorem}[Explicit certified lower bounds for $r = 3$, $4 \le q \le 12$]\label{thm:explicit}
+For $q = 4, 5, \dots, 12$, the fractional $K_q^{(3)}$-decomposition threshold satisfies
+\[
+\begin{array}{lll}
+\delta_2^*(K_4^{(3)}) \ge \dfrac{3}{4}, &
+\delta_2^*(K_5^{(3)}) \ge \dfrac{6}{7}, &
+\delta_2^*(K_6^{(3)}) \ge \dfrac{10}{11}, \\[10pt]
+\delta_2^*(K_7^{(3)}) \ge \dfrac{12}{13}, &
+\delta_2^*(K_8^{(3)}) \ge \dfrac{15}{16}, &
+\delta_2^*(K_9^{(3)}) \ge \dfrac{17}{18}, \\[10pt]
+\delta_2^*(K_{10}^{(3)}) \ge \dfrac{19}{20}, &
+\delta_2^*(K_{11}^{(3)}) \ge \dfrac{22}{23}, &
+\delta_2^*(K_{12}^{(3)}) \ge \dfrac{24}{25}.
+\end{array}
+\]
+In every case, the witnessing balanced blow-up family $\{H_s\}_{s \ge 2}$ on $N = ms$ vertices has every allowed triple contained in at least one $q$-clique of $H_s$, satisfies $\delta_2(H_s) \ge (1 - D/m)N - 2$, and admits no fractional $K_q^{(3)}$-decomposition for any $s \ge 2$.
+\end{theorem}
+
+\subsection{Method overview and the \texorpdfstring{$r = 3$}{r = 3} versus \texorpdfstring{$r \ge 4$}{r >= 4} split}
+
+Why do $r = 3$ and $r \ge 4$ require separate exact arguments? Let $a = r - 2$ be the size of the past block needed to complete a missing $r$-edge with a candidate vertex and a test draw, and let $p = \gamma \log(q)/q^{r-1}$. In the martingale stopping analysis of the sequential clique sampler (Section~\ref{sec:approx}), controlling the two-variable drift of the pair-intersection sums reduces to counting fresh past positions across three blocks of sizes $a - 1$, $a$, and $a$ (total incidence $3a - 1$). When $a \ge 2$ (that is, $r \ge 4$), any choice of $t \ge 2a - 1$ fresh positions forces a position private to a single block because $2(2a - 1) > 3a - 1$; integrating that private position gains a factor $p$ and controls the drift uniformly across all vertices without marking any vertices bad. At $r = 3$ ($a = 1$), $2(2a-1) = 3a-1 = 2$, and this fails: vertices with unusually large link-intersection sums $T(u)$ or $S(u)$ must be segregated into a sparse bad set and seeded first.
+
+A second structural shift occurs in passing from approximate to exact decompositions:
+\begin{itemize}[leftmargin=1.5em]
+\item For $r = 3$ (Section~\ref{sec:exact-r3}), we build a random clique $K$ of size $\Theta(q)$ using an adaptive martingale-weighted sequential sampler equipped with an exponential common-link discount $R_t(v)$ and bad-vertex seeding. A comparison law with forced draws and probes isolates the constant, vertex, and bad-good mixed-pair parts of $\Prb(e \subseteq K)/\rho^3$. The residual has small mean square even with one vertex fixed, allowing a degree-$3$ hypercontractivity sign-ball argument on $K$ to realize every edge demand exactly.
+\item For $r \ge 4$ (Section~\ref{sec:exact-r4}), no exponential discount is needed. Instead, we define a sparse graph $B$ of pairs with large common $(r-1)$-link $C(u,v) > p q^{-1/10}$ and seed covered cliques $T$ of $B$ by exact inclusion probabilities $\Prb(J \subseteq T) = \rho^{|J|}$. We then expand unconditional prefix moments backwards in time to fixed finite depth $D = 100r$. Every retained term factors into connected hypergraph components of bounded size; a tree-versus-cycle classification shows that only three explicit tree kernels fail to decay on their own, and codegree regularity makes their leading parts pure constants. For every $r \ge 4$ (including $r \ge 5$), \emph{only pairs} need to be placed in $B$; no bad triples or higher-order bad sets are needed.
+\end{itemize}
+
+\subsection{Provenance and verification}
+
+The proofs, case analyses, and adversarial cross-checks in this paper were developed with AI assistance and checked against independent deterministic programs. No claim is made that every individual case was verified solely by unaided manual calculation. The companion repository includes: (i)~\texttt{scripts/diagrams\_v2.py}, generating 1,826 deterministic symbolic and exact-rational records for the local inequalities of Section~\ref{sec:exact-r3}; (ii)~\texttt{scripts/verify\_r4.py}, testing exponent margins, connected quartic patterns, covered-seed branch identities, marginal lifts, Boolean sign moments, and small-host prefix recursions for Section~\ref{sec:exact-r4}; (iii)~standalone pure-Python and C++/GMP arbitrary-precision verifiers certifying Theorem~\ref{thm:explicit} and Proposition~\ref{prop:explicit-r4}; and (iv)~a zero-\texttt{sorry} Lean~4.37.0 formalization (\texttt{Fractional\allowbreak Clique\allowbreak Threshold}; 6 \texttt{.lean} files, 2,402 lines, 96 audited declarations in \texttt{Audit.lean}) verifying the hypergraph Farkas duality theorem, all 14 explicit blow-up dual lower-bound certificates ($r = 3$, $4 \le q \le 12$ via 8-class profiles and $r = 4$, $5 \le q \le 9$ via 15-type Rule-B profiles, including exact $D = 1$ triple-codegree proofs for all four base $4$-graphs), the hypercontractivity step, the $L^1$--$L^2$--$L^4$ H\"older interpolation, and the exact correction weight identities. As always, finite computer checks verify local inequalities and explicit certificates; the asymptotic proofs of Theorems~\ref{thm:main} and~\ref{thm:approx} rest on the mathematical arguments presented below.
+
+\section{Universal Logarithmic Lower Bound for Fixed \texorpdfstring{$r \ge 3$}{r >= 3}}\label{sec:lower}
+
+We first recall and give a short self-contained proof of the lower bound in Theorem~\ref{thm:main} for every fixed uniformity $r \ge 3$ (cf.~\cite{GKLO2023,KMV2014,LZ2018}). The construction produces arbitrarily large $K_q^{(r)}$-free $r$-graphs whose missing $(r-1)$-degree is at most $C_r n \log(q)/q^{r-1}$.
+
+\begin{proposition}\label{prop:lower}
+For every fixed integer $r \ge 3$, there exist $C_r > 0$ and $q_0(r)$ such that for every $q \ge q_0(r)$,
+\[
+\delta_{r-1}^*(K_q^{(r)}) \ge 1 - C_r \frac{\log q}{q^{r-1}}.
+\]
+\end{proposition}
+
+\begin{proof}
+We first record an elementary martingale tail bound used here and throughout the paper. Suppose $Z_0, Z_1, \dots, Z_N$ is a martingale with $|Z_i - Z_{i-1}| \le b$ almost surely and $\sum_{i=1}^N \E[(Z_i - Z_{i-1})^2 \mid \mathcal{F}_{i-1}] \le V$. For any $0 \le \theta \le 1/b$ and $|x| \le b$, the inequality $e^{\theta x} \le 1 + \theta x + \theta^2 x^2$ gives
+\[
+\E\bigl[e^{\theta (Z_i - Z_{i-1})} \mid \mathcal{F}_{i-1}\bigr]
+\le 1 + \theta^2 \E\bigl[(Z_i - Z_{i-1})^2 \mid \mathcal{F}_{i-1}\bigr]
+\le \exp\bigl(\theta^2 \E[(Z_i - Z_{i-1})^2 \mid \mathcal{F}_{i-1}]\bigr).
+\]
+Iterating and choosing $\theta = \min(u/(2V), 1/(2b))$ yields, for every $u > 0$,
+\begin{equation}\label{eq:martingale-tail}
+\Prb(Z_N - Z_0 \ge u) \le \exp\Bigl(-\min\Bigl(\frac{u^2}{4V},\,\frac{u}{4b}\Bigr)\Bigr).
+\end{equation}
+
+Now fix $r \ge 3$, let $q$ be sufficiently large, and set $M = q^r$, $t = \lceil q/(r-1)\rceil$, and $P = C_r' \log(q)/q^{r-1}$ with $C_r' = 2r^2 (r-1)^r r!$. On a ground set of $M$ labels, mark each $r$-subset of distinct labels independently with probability $P$.
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{No unmarked $t$-set.} For any fixed $t$-set of labels, the probability that it contains no marked $r$-set is $(1 - P)^{\binom{t}{r}} \le \exp(-P \binom{t}{r})$. Since $\binom{t}{r} \ge \frac{1}{2 r!}(q/(r-1))^r$ for large $q$, the union bound over all $\binom{M}{t} \le M^t = \exp(rt \log q)$ choices of $t$ labels gives failure probability at most
+\[
+\exp\Bigl(rt \log q - P \binom{t}{r}\Bigr)
+\le \exp\Bigl(rt \log q - \frac{C_r'}{2r!(r-1)^r} q \log q\Bigr) = o(1).
+\]
+\item \emph{Maximum codegree of marks.} For any fixed $(r-1)$-set of distinct labels, the number of marked $r$-sets containing it is a binomial random variable with mean $(M - r + 1)P \le MP$, hence variance at most $MP$. Applying~\eqref{eq:martingale-tail} with $b = 1$, $V = MP$, and $u = MP$ shows that this count exceeds $2MP$ with probability at most $\exp(-MP/4)$. Since $MP = C_r' q \log q$, a union bound over all $\binom{M}{r-1} \le M^{r-1} = q^{r(r-1)}$ choices of $(r-1)$-sets gives failure probability at most $q^{r(r-1)} \exp(-C_r' q \log q / 4) = o(1)$.
+\end{enumerate}
+
+For $q \ge q_0(r)$, both events hold simultaneously with positive probability. Fix such a marked $r$-graph $B$ on $M$ labels. For any integer $s \ge 1$, form the balanced blow-up $G_s$ on $n = Ms$ vertices by replacing each label with a part of size $s$, forbidding every monochromatic $r$-set and every $r$-set whose $r$ vertices lie in $r$ distinct parts forming a marked $r$-set of $B$.
+
+Every $(r-1)$-set of vertices in $G_s$ has one of three label types:
+\begin{itemize}[leftmargin=1.5em]
+\item If all $r-1$ vertices lie in the same part, only vertices in that part complete it to a forbidden monochromatic $r$-set, giving at most $s = n/M$ missing completions.
+\item If all $r-1$ vertices lie in distinct parts, only vertices in the at most $2MP$ parts completing a marked $r$-set in $B$ are forbidden, giving at most $2MP s = 2P n$ missing completions.
+\item If the $r-1$ vertices have repeated labels but are not monochromatic, no $r$-th vertex completes a monochromatic $r$-set or a marked $r$-set of $r$ distinct labels, giving $0$ missing completions.
+\end{itemize}
+Hence $\Delta_{r-1}(F(G_s)) \le \max(1/M, 2P)\, n = 2C_r' \frac{\log q}{q^{r-1}} n$ for large $q$. On the other hand, any clique $Q$ of $G_s$ contains at most $r - 1$ vertices from each part (monochromatic $r$-sets are forbidden) and meets at most $t - 1$ distinct parts (every $t$ distinct parts contain a marked $r$-set). Therefore
+\[
+|Q| \le (r - 1)(t - 1) = (r - 1)\bigl(\lceil q/(r-1)\rceil - 1\bigr) < q,
+\]
+so $G_s$ is $K_q^{(r)}$-free and in particular admits no fractional $K_q^{(r)}$-decomposition. Taking $s \to \infty$ gives $\delta_{r-1}^*(K_q^{(r)}) \ge 1 - C_r \log(q)/q^{r-1}$ with $C_r = 2C_r'$.
+\end{proof}
+
+\section{Seed-Free Approximate Fractional Decompositions for Fixed \texorpdfstring{$r \ge 3$}{r >= 3}}\label{sec:approx}
+
+In this section we prove Theorem~\ref{thm:approx}. We establish the stopping lemma (Lemma~\ref{lem:stopping-r4}) in generality sufficient for both Theorem~\ref{thm:approx} and the exact $r \ge 4$ proof in Section~\ref{sec:exact-r4}. We treat $r \ge 4$ first, then include the self-contained $r = 3$ proof in Subsection~\ref{subsec:approx-r3}.
+
+\subsection{Stopping lemma for \texorpdfstring{$r \ge 4$}{r >= 4}}\label{subsec:stopping-r4}
+
+Work on $m = q^{12r}$ vertices, set $a = r - 2 \ge 2$, $p = \gamma \log(q)/q^{r-1}$, and $L = q^\epsilon$, and assume the missing $r$-graph $F$ satisfies $\Delta_{r-1}(F) \le pm$. Fix $0 < \epsilon < 10^{-5}/r$, and then choose $\gamma > 0$ sufficiently small depending on $r$ and $\epsilon$. All implied constants may depend on $r, \epsilon, \gamma$. Integrals denote independent uniform probability averages over vertices (with replacement), and $F$ is extended by zero on tuples with repeated vertices. Thus every one-variable integral of $F$ is at most $p$.
+
+Allow a fixed clique $T$ of size at most $r$ as seeds and a forbidden simple graph $B$ of maximum degree at most $bm$ with $b \le p q^{1/10}$. Exclude $T$, its $B$-neighbors, and all vertices completing a missing $r$-edge with $r - 1$ vertices of $T$. Set the initial weight $W_1(v) = 1$ on the remaining (eligible) vertices and $W_1(v) = 0$ elsewhere. Write $A_i$ for the set of real draws strictly before step $i$. For any vertex $v$, define its closing set
+\begin{equation}\label{eq:Hv-r4}
+H_v(i) = \{v\} \cup B(v) \cup \bigcup_{D \in \binom{A_i \cup T}{a}} \{z : F(v, D, z) = 1\}.
+\end{equation}
+Given an adapted draw law $P_i$ (possibly placing mass on a null outcome, which hits nothing), define
+\begin{equation}\label{eq:W-update-r4}
+h_v(i) = P_i(H_v(i)), \qquad W_{i+1}(v) = W_i(v)\frac{\ind_{\{X_i \notin H_v(i)\}}}{1 - h_v(i)}.
+\end{equation}
+Each weight process $W_i(v)$ is a martingale. Vertices with positive weight are precisely the eligible extensions avoiding repetitions, $B$-edges within the new list, and missing $r$-edges formed together with $T$ ($B$-edges inside $T$ are allowed).
+
+Run for at most $N = 16q$ steps. We require only that up to stopping, $m P_i(v) \le 2 W_i(v)$ for every vertex $v$; this holds both for the null law $P_i(v) = W_i(v)/(2m)$ (used in Section~\ref{sec:exact-r4}) and for the normalized discounted law of Subsection~\ref{subsec:approx-r4}. Define, for $0 \le j \le a$,
+\[
+U_j(v) = \sum_{D \in \binom{A_i}{j}} \int F(v, D, x_1, \dots, x_{r-1-j}) \prod_{\ell=1}^{r-1-j} W_i(x_\ell)\, d\mathbf{x}.
+\]
+Set $C_0 = 3$ and $C_j = 1000 C_{j-1}$ for $1 \le j \le a$. We also define two \emph{list tests}, with sums over real past position sets of the indicated sizes, required to hold for every choice of fixed vertices $u, v$:
+\begin{align}
+\sum_{|D|=|E|=a,\, D \ne E} \int F(u, D, y) F(v, E, y)\, dy &\le p q^{a - 0.9}, \label{eq:list1-r4}\\
+\sum_{|D|=a-1,\, |E|=|H|=a} \int F(v, D, x, y) F(x, E, z) F(y, H, z)\, dx\, dy\, dz &\le p^2 q^{2a - 1 - 0.8}. \label{eq:list2-r4}
+\end{align}
+Stop at a prefix (including the initial and final ones) if $|\int W - 1| > q^{-0.44}$, $\max W > L$, $U_j(v) > C_j q^j p$ for some $v, j$, or if either~\eqref{eq:list1-r4} or~\eqref{eq:list2-r4} fails. After stopping, freeze all weights and take subsequent draws to be null. We call a probability \emph{negligible} if it is smaller than $q^{-K}$ for every fixed $K > 0$ as $q \to \infty$.
+
+\begin{lemma}[Stopping lemma for $r \ge 4$]\label{lem:stopping-r4}
+Under the hypotheses above, the probability that the process stops is negligible. For the null law $P_i(v) = W_i(v)/(2m)$, the probability of stopping or obtaining fewer than $5q$ real draws in $N = 16q$ steps is also negligible.
+\end{lemma}
+
+\begin{proof}
+Before a stop, $h_v(i) \le C q^a p$ with $C = 4(C_a + 1)$, by $U_a(v)$ together with the crude bound $O_r(L(q^{a-1} p + b + 1/m))$ for hits using seeds, $B$, or equality. Hence even one step after a prefix without failure, $W \le \exp(32 C q^{a+1} p) < L$ by choice of $\gamma$.
+
+\emph{List tests.} Divide the kernels in~\eqref{eq:list1-r4} and~\eqref{eq:list2-r4} by $p$ and $p^2$ respectively; both are at most $1$ by direct integration. Expand a fixed $k$-th moment of either sum. Fix the intersection of each new summand's positions with the union of earlier positions and all identifications within the summand. If $t$ positions are fresh, integrating their uniform labels costs at most $1$, and at most $p$ if some fresh position belongs to only one block (integrate that letter first, then the remaining hit or two hits for $p$ or $p^2$). In~\eqref{eq:list1-r4}, $t \ge a$ forces a private fresh letter because the common part of $D$ and $E$ has size at most $a - 1$. In~\eqref{eq:list2-r4}, $t \ge 2a - 1$ forces a private fresh letter because $2(2a - 1) > 3a - 1$ for $a \ge 2$. Since there are $O(q^t)$ time choices with $t \le 2a$ and $t \le 3a - 1$ respectively, each factor contributes at most $O(q^{a-1})$ or $O(q^{2a-2})$ before density losses. Explicitly, bound the joint real subdensity of all distinct positions by $2L$ per position via chronological conditioning, then integrate fresh labels in reverse order of adding summands; the density loss per factor is at most $(2L)^{3r}$. Applying Markov's inequality with arbitrarily large fixed moments $k$ and taking a polynomial union bound over vertices and prefixes proves that~\eqref{eq:list1-r4} and~\eqref{eq:list2-r4} hold except with negligible probability.
+
+\emph{Total weight and $U_j$.} Write $d_0 = q^a p$. Note that by~\eqref{eq:martingale-tail}, for centered martingale differences bounded in absolute value by $M$, a deviation $t$ in either direction over at most $N$ steps has probability at most $2N \exp[-\min(t^2/(4NM^2), t/(4M))]$. At each update, $\int |\Delta W| = O_r(L d_0)$ by symmetry of the hit relation and the hazard bound. Since $\int W$ has zero drift and starts within $O_r(b + p + 1/m)$ of $1$, the martingale bound proves $|\int W - 1| \le q^{-0.44}$ except with negligible probability.
+
+For $j < a$, the old summands of $U_j(v)$ change in total by at most $O_r(q^j L^r p d_0)$ in absolute value per step (telescope the weight product and integrate one other variable against $F$). Their conditional upper drift is at most $O_r(L^r)$ times the sum of integrals of $F$ against $\sum_{s < t} P_i(H_{x_s} \cap H_{x_t})$, because the probability of avoiding all hit sets minus the product of avoidance probabilities is bounded by the sum of pairwise intersections and denominators are bounded away from $0$. When there are at least three integrated variables, a spare variable yields $p$ and the two hit coordinates yield $O_r(d_0^2)$ for a fixed draw. When there are two integrated variables ($j = a - 1$), the second list test~\eqref{eq:list2-r4} bounds the contribution from hits using only real past blocks by $O_r(L p^2 q^{2a - 1 - 0.8})$; terms with at least one other hit type cost at most $O_r(q^{a-1} p (q^{a-1} p + b + 1/m))$ before the outer $L^r$ (for a fixed draw, keep the smaller neighborhood on one coordinate, discard the other hit, and integrate the other coordinate against $F$). All cumulative upper drifts over $N$ steps are $o(q^j p)$.
+
+For $j = a$, old terms have zero drift. At a draw $z$, the loss $\sum_{|D|=a} \int F(v, D, y) W_i(y) \ind_{\{z \in H_y\}} / (1 - h_y)\, dy$ is split by assigning overlaps first to hits $F(z, E, y)$ with $E \ne D$ entirely in the past; this part is at most $2L p q^{a - 0.9}$ by~\eqref{eq:list1-r4}. The remaining nonnegative loss has conditional mean $O_r(L^2 q^a p (p + q^{a-1} p + b + 1/m))$ (integrate $z$ first). Discarding that nonnegative loss for an upper bound while retaining its compensator adds $o(q^a p)$ in total.
+
+For every $j > 0$, the new terms containing the step-$i$ draw are bounded by $O_r(q^{j-1} L^r p)$ and have conditional mean at most $4 U_{j-1}$ using $m P_i \le 2 W_i$ and $W_{i+1} \le (1 + O_r(d_0)) W_i$. Hence the centered increments of the upper-bounding process are $O_r(q^j p q^{-0.75})$ (including the crossing step). Applying the martingale bound at threshold $q^j p$ with $U_0(1) \le p$ and $4N C_{j-1} q^{j-1} p \le 64 C_{j-1} q^j p$ establishes negligible stopping probability. Finally, under the null law $P_i(v) = W_i(v)/(2m)$, the real draw probability exceeds $0.45$ before failure, so fewer than $5q$ real draws in $16q$ steps without stopping has negligible probability by the same martingale estimate.
+\end{proof}
+
+\subsection{Seed-free approximate sampler for \texorpdfstring{$r \ge 4$}{r >= 4}}\label{subsec:approx-r4}
+
+Take $B = \varnothing$, $T = \varnothing$, and run for $q$ real steps on $m = q^{12r}$ vertices. Write $F_u(D, z) = F(u, D, z)$. Using the previously recorded draw laws $P_i$ ($i < t$), define the common-link discount
+\[
+d_{it}(u) = \sum_{D \in \binom{A_i}{a}} \int F_u(D, z)\, \ind\bigl\{\exists j \in (i, t) : F_{X_j}(D, z) = 1\bigr\}\, dP_i(z),
+\qquad
+R_t(u) = \exp\Bigl(-\sum_{i < t} d_{it}(u)\Bigr),
+\]
+and set $Z_t = \int W_t(v) R_t(v)\, dv$ and $P_t(v) = W_t(v) R_t(v)/(m Z_t)$. Inductively,
+\[
+\int W_t (1 - R_t) \le O_r(L^2 q^{a+2} p^2)
+\]
+by summing over $i, D, j$ and integrating $v$ then $z$. Hence $Z_t = 1 + O(q^{-0.44})$, so $m P_t \le 2 W_t$ and Lemma~\ref{lem:stopping-r4} applies. Also $\sum_D P_i(F_u(D, z) = 1) \le h_u(i) + 2L p q^{a - 0.9}$ by~\eqref{eq:list1-r4}, so the total discount exponent is $O_r(\log q)$.
+
+Prescribe $s \le r$ distinct vertices at distinct times forming a compatible set. Run a comparison process that forces those choices and, at each free step $i$, conditions $P_i$ on preserving compatibility of the past together with all strictly future prescriptions $U_i$. Let $g_i$ be the $P_i$-mass excluded at a free step $i$: this is the union of $H_u(i)$ ($u \in U_i$) together with completions involving at least two future prescriptions and past vertices, which add $O_r(L q^{a-1} p)$. Thus $g_i = O_r(d_0)$. Every forced choice remains available before a stop, and the comparison law represents every original path realizing the prescription. Through the first failed check, the comparison-to-original likelihood ratio is at most $q^{O_r(1)}$, since $\prod(1 - g_i)^{-1} \le \exp(O_r(q d_0))$ and each available forced choice has original mass at least $m^{-1} q^{-O_r(1)}$. Thus stopping remains negligible under the comparison law.
+
+On a successful path, the original-to-comparison likelihood ratio multiplied by $m^s$ equals
+\[
+\prod_{t\text{ forced}} Z_t^{-1}\,
+\exp\Biggl(\sum_{i\text{ free}} \log(1 - g_i) - \sum_i \sum_{u \in U_i} \log(1 - h_u(i)) - \sum_{t\text{ forced}} \sum_{i < t} d_{it}(X_t)\Biggr).
+\]
+Linearizing logarithms costs $O_r(q d_0^2 + d_0)$ including skipped forced steps. For a test point $z$, let $S_D = \{u \in U_i : F_u(D, z) = 1\}$. If only one past block $D$ is occupied, the union multiplicity excess is $(|S_D| - 1)_+$, which equals the discount using forced intermediates only. Across multiple blocks, the discrepancy is bounded by $O_r(\sum_{D \ne E} |S_D||S_E|)$; integrated and summed over $i$, this costs $O_r(q L p q^{a - 0.9})$ by~\eqref{eq:list1-r4}. Inserting the omitted union mass at forced steps costs $O_r(d_0)$, and equality or multi-future completions cost $O_r(q L (1/m + q^{a-1} p))$. The exponent is therefore $-D_* + O_r(q^{-0.87})$, where $D_* \ge 0$ is the extra discount from free intermediates. Conditioning just before each free intermediate $j$ shows $\E[D_* \ind_{\text{success}}] = O_r(L^2 q^{a+2} p^2)$.
+
+Under the comparison law (freezing total weight at failure), the conditional mean increment of $\int W$ deviates from $0$ by $O_r(L d_0 g_i)$ at free steps and $O_r(L d_0)$ at forced steps, so $\E[\int W_t] = 1 + O_r(L(q d_0^2 + d_0))$ at every step. Expanding the bounded product of $Z_t^{-1}$ to first order around $1$ leaves remainder $O_r(q^{-0.88})$, and $0 \le 1 - e^{-D_*} \le D_*$. Conditioning the original sampler on success gives assignment probability $m^{-s}(1 + O_r(q^{-4/5}))$. Summing over injections into $\{1, \dots, q\}$ and using $|E(G)| = (1 - O_r(p))\binom{m}{r}$ yields Theorem~\ref{thm:approx} on $m$ vertices.
+
+\subsection{Passing to arbitrary larger hosts}\label{subsec:approx-hosts}
+
+For general $n \ge m = q^{12r}$, set $c_r = \gamma / 100$ and draw a uniform $m$-subset of $V(G)$ conditioned on its induced missing $(r-1)$-degree being at most $pm$. Even conditional on including any fixed $r$-set $e$, the failure probability is negligible: expose $e$ and any $r - 1$ sample positions; a violation requires at least $k = \lfloor pm \rfloor - r$ of the remaining positions to fall into the missing neighborhood of that $(r-1)$-tuple. Since sampling is without replacement and $\binom{m}{k} \le (em/k)^k$, a union bound gives failure probability at most $m^{r-1} \binom{m}{k} (p/90)^k$, which is negligible. Thus every present $r$-edge enters the conditioned sample with probability $(m)_r/(n)_r$ up to negligible relative error, where $(x)_s = x(x-1)\cdots(x-s+1)$. Applying the size-$m$ sampler inside this sample proves Theorem~\ref{thm:approx} for all $r \ge 4$.
+
+\subsection{The triple case (\texorpdfstring{$r = 3$}{r = 3})}\label{subsec:approx-r3}
+
+For $r = 3$, take $m = q^{10}$, $p = 10^{-8} \log(q)/q^2$, $L = q^{1/1000}$, and missing codegrees at most $pm$. Write $F_v(x,y) = F(v,x,y)$ and define
+\[
+T_v(a, b) = \int F_v(x, y) F_a(x, z) F_b(y, z)\, dx\, dy\, dz,
+\qquad
+K_{uv}(a, b) = p^{-1} \int F_u(a, z) F_v(b, z)\, dz.
+\]
+Then $T_v \le p^2$ with row and column means at most $p^3$, and $\int T_v(a, a)\, dv\, da \le p^3$. Call $v$ \emph{bad} if $\int T_v(a, a)\, da > q^{1.9} p^3$; the bad fraction is at most $q^{-1.9}$.
+
+Allow a forbidden graph $B$ of maximum degree at most $3pm$ and an excluded set of size at most $3pm$ in addition to bad vertices, and draw $k \in [q - 3, q]$ good vertices avoiding these restrictions and $F$. For any adaptive sequence of at most $q$ draws of conditional density at most $2L$, any $[0, 1]$-valued function of mean $d$ has sum at most $8Lqd + L^2$ except with negligible probability (iterating $e^x \le 1 + 2x$ on $[0, 1]$). Similarly, for any kernel $K \in [0, 1]$ with row and column means at most $p$, each row and column sum stays below $L^2$ with negligible failure, and stopping at the first crossing gives $\sum_{a \ne b \in A} K(a, b) \le L^6$ with negligible failure. Apply these list bounds to $T_v / p^2$, $K_{uv}$, and (for good $v$) $\sum_{a \in A} T_v(a, a) \le p^2(8L q^{2.9} p + L^2)$.
+
+Define $H_v(i)$, $W_i(v)$, $d_{it}(v)$, $R_t(v)$, $Z_t$, and $P_t(v) = W_t(v) R_t(v)/(m Z_t)$ exactly as in Subsection~\ref{subsec:approx-r4} with $a = 1$. Stop if any list bound fails or if $|\int W - 1| > q^{-0.44}$, $\max W > L$, $I_v = \int F_v(x, y) W(x) W(y)\, dx\, dy > 2p$, or $J_v = \sum_{a \in A} \int F_v(a, y) W(y)\, dy > 10 qp$ for any good $v$. Before stopping, $0 \le \int W_t (1 - R_t) \le 2 L^2 q^3 p^2$, $h_v \le 22 qp$ for good $v$, and $W \le \exp(44 q^2 p) < L$. The martingale variance bounds for $\int W$ (variance $O(q (Lqp)^2)$), $I_v$ (drift $O(L^3(p^2 + \sum_{a,b} T_v(a,b)))$ summing to $o(p)$ via the list bounds), and $J_v$ (splitting the old-term loss into the $b \ne a$ part bounded by $2L^7 p$ via $K_{vz}$ and a remaining nonnegative loss of mean $O(L^2 q p^2)$ discarded for an upper bound) prove that stopping has negligible probability.
+
+Running the comparison law forcing $s \le 3$ distinct good vertices at distinct times (aborting on unavailability, closure of a future prescribed vertex, or a stop) gives the same likelihood ratio identity as Subsection~\ref{subsec:approx-r4}, with off-diagonal excess $O(L^7 p)$ per step via $K_{uv}$, exponent $-D_* + O(q^{-0.9})$, $\E[D_* \ind_{\text{success}}] \le C L^2 q^3 p^2$, and assignment probability $(1 + O(q^{-4/5})) m^{-s}$. To restore bad vertices, sample a uniform $q$-subset of all $m$ vertices, retain its bad part $S$, condition on $|S| \le 3$ and $S$ containing no forbidden triple (probability $1 - O(q^{-0.9})$), and draw the remaining $q - |S|$ good vertices using the lemma with the links of $S$ as $B$ and pair neighborhoods of $S$ excluded. Passing to $n \ge q^{10}$ with $c = 10^{-9}$ by uniform $m$-subset sampling (identical to Subsection~\ref{subsec:approx-hosts} with $j = \lfloor pm \rfloor - 3$) completes the proof of Theorem~\ref{thm:approx}. \hfill$\square$
+
+\section{Exact Fractional Decompositions for Triple Systems (\texorpdfstring{$r = 3$}{r = 3})}\label{sec:exact-r3}
+
+We now prove the $r = 3$ upper bound in Theorem~\ref{thm:main}: for all sufficiently large $q$ and all $n \ge q^{10}$, every simple $3$-graph on $n$ vertices with at most $10^{-34} n \log(q)/q^2$ missing completions per distinct pair admits a fractional $K_q^{(3)}$-decomposition.
+
+\subsection{Reduction, vertex tests, process rule, and error convention}\label{subsec:r3-A}
+
+Set $m = q^{10}$, $p = 10^{-30} \log(q)/q^2$, $d = p/2$, $L = q^{10^{-10}}$, and $N = 16q$. Until Subsection~\ref{subsec:r3-H}, work on $m$ vertices where every distinct pair has normalized missing codegree in $[d - q^{-4}, d + q^{-4}] \subset [0, p]$. We realize arbitrary present-edge demands $d_e \in [1 - q^{-1.8}, 1 + q^{-1.8}]$. As before, $F$ is the symmetric indicator of missing triples (zero on repetitions), $F_v(x, y) = F(v, x, y)$, and integrals are uniform averages with replacement.
+
+Define
+\[
+C(x, y) = \int F_x(a, z) F_y(a, z)\, da\, dz,
+\qquad
+T_v(a, b) = \int F_v(x, y) F_a(x, z) F_b(y, z)\, dx\, dy\, dz.
+\]
+Then $C \le p$ with row means at most $p^2$, and $T_v \le p^2$ with row and column means at most $p^3$. Mark a vertex $u$ \emph{bad} if either
+\begin{equation}\label{eq:r3-TS}
+T(u) := \int T_u(t, t)\, dt = \int F_u(a, z) C(a, z)\, da\, dz > q^{1.9} p^3,
+\end{equation}
+or
+\begin{equation}\label{eq:r3-S}
+S(u) := \int F_u(a, z) F_y(a, z) C(a, y)\, da\, dz\, dy > q^{1.9} p^4.
+\end{equation}
+Integrating $u$ then $x, y$ gives $\int T(u)\, du \le p^3$, and integrating $u$ then $z$ then using $\int C \le p^2$ gives $\int S(u)\, du \le p^4$. Hence the fraction $f$ of bad vertices satisfies $f \le 2 q^{-1.9}$. Denote the set of good vertices by $G_0$.
+
+As in Subsection~\ref{subsec:approx-r3}, for any adaptive sequence of at most $N = 16q$ draws of conditional density at most $2L$ (possibly including null draws, ignored in sums): any $[0, 1]$-function of mean $\alpha$ has sum at most $8L N \alpha + L^2$ except with negligible probability; any kernel $K \in [0, 1]$ with row and column means at most $p$ has all row and column sums below $2L^2$ and ordered distinct-position sum $\sum_{a \ne b \in A} K(a, b) \le L^6$ except with negligible probability. Apply these list tests simultaneously to $T_v/p^2$, $K_{uv}(a, b) = p^{-1}\int F_u(a, z) F_v(b, z)\, dz$ (including $u = v$), and for every good $v$ require $\sum_{a \in A} T_v(a, a) \le p^2(8 L N q^{1.9} p + L^2)$.
+
+Allow a fixed forbidden simple graph $B$ of maximum degree at most $3pm$ and up to $3pm$ excluded vertices besides bad vertices; call a vertex \emph{eligible} if it is good and unexcluded. Set $W_1 = \ind_{\text{eligible}}$. With $A_i$ the real draws strictly before step $i$, define $H_v(i) = \{v\} \cup B(v) \cup \bigcup_{a \in A_i} \{z : F_v(a, z) = 1\}$,
+\begin{align*}
+d_{it}(v) &= \sum_{a \in A_i} \int F_v(a, z)\, \ind\{\exists j \in (i, t) : X_j\text{ real},\ F_{X_j}(a, z) = 1\}\, dP_i(z), \\
+R_t(v) &= \exp\Bigl(-\sum_{i < t} d_{it}(v)\Bigr).
+\end{align*}
+Take the null-padded law $P_t(\{v\}) = W_t(v) R_t(v)/(2m)$ with remaining mass on null (integrands against $P_i$ vanish at null), and update (even on null) by
+\[
+h_v(i) = P_i(H_v(i)),
+\qquad
+W_{i+1}(v) = W_i(v)\frac{\ind_{\{X_i \notin H_v(i)\}}}{1 - h_v(i)}.
+\]
+In every modified law below, $P_i, h, W, R$ are evaluated by these same formulas on the realized history. Check the list tests and
+\begin{align*}
+\Bigl|\int W - 1\Bigr| \le q^{-0.44}, &\qquad \max W \le L, \\
+I_v = \int F_v(x, y) W(x) W(y)\, dx\, dy \le 2p, &\qquad
+J_v = \sum_{a \in A} \int F_v(a, y) W(y)\, dy \le 200 qp
+\end{align*}
+(for all good $v$ in the last two tests) at every prefix including the initial and final ones; stop on the first failure, freeze weights, and take subsequent draws null. Before failure, $P_i$ has real density at most $L/2$; for good $v$, $h_v(i) \le (J_v + L(3p + 1/m))/2 \le 500 qp$; for any $v$, $h_v(i) = O(Lqp)$; after any update $W \le \exp(16000 q^2 p) < L$; $\int W_t (1 - R_t) = O(L^2 N^3 p^2) = o(1)$; and the probability of a real draw exceeds $0.45$. Exactly as in Subsection~\ref{subsec:approx-r3} (with $8Np + qp + o(qp) < 200 qp$ for $J_v$), the probability of stopping or obtaining fewer than $5q$ real draws in $N = 16q$ steps is negligible.
+
+\emph{Error convention.} In Subsections~\ref{subsec:r3-B}--\ref{subsec:r3-E}, take $B$ and extra exclusions empty unless stated otherwise, and prescribe up to three distinct good vertices at distinct times forming an allowed set. An error $\cE$ denotes a function bounded in absolute value by
+\begin{equation}\label{eq:r3-err}
+q^{-1.95} + D, \qquad 0 \le D \le q^{-0.95}, \qquad
+\sup_x \int D\big|_x \le q^{-1.045}, \qquad \int D \le q^{-2.8},
+\end{equation}
+where $\int D|_x$ fixes any single prescribed argument (using zero extension outside the allowed domain and uniform measure; for a majorant depending on fewer arguments, use its global bound when an absent argument is fixed). Before constants, fixed powers of $\log q$, and bounded powers of $L$ (even $L^{10^5} = q^{10^{-5}}$ fits cleanly), sufficient decay rates are $2$ for the uniform part and $1, 1.1, 2.9$ for the supremum, single-fixed mean, and global mean of $D$.
+
+\subsection{Comparison with forced draws and probes}\label{subsec:r3-B}
+
+A \emph{slot} specifies a vertex and a time. Write $U$ for old actual prescriptions, $D_0$ for new actual prescriptions at previously free times, $V = U \cup D_0$ (at most eight actual slots, at distinct times), and $Z$ for at most two \emph{probes} (observations just before a draw; probe times may coincide with one another or with actual times). A subscript $i$ on a slot set selects slots strictly later than $i$.
+
+\begin{lemma}[Actual draws and probes]\label{lem:r3-B1B2}
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em]
+\item[(a)] For an allowed eligible actual assignment $V$, let $Q_V$ force $V$ at its times and at every other step condition $P_i$ to avoid
+\[
+G_i(V) = \bigcup_{v \in V_i} H_v(i) \;\cup\; \bigcup_{\{v, w\} \subset V_i} \{z : F_v(w, z) = 1\},
+\]
+with mass $g_i(V) = P_i(G_i(V))$. Up to the stop boundary every forced draw is available, and on unstopped complete paths $Q_V$ has the exact support of the original law with assignment $V$.
+\item[(b)] Further suppose each probe $(s, z) \in Z$ is eligible, distinct from all actual slots and other probes, and compatible with all actual prescriptions at times strictly less than $s$ (including pairs of such prescriptions together with $z$). Let $Q'$ at free steps avoid the enlarged union $G'_i = G_i(V) \cup \bigcup_{(s, z) \in Z_i}\bigl[H_z(i) \cup \bigcup_{(t, v) \in V : i < t < s}\{w : F_z(v, w) = 1\}\bigr]$, with mass $g'_i = P_i(G'_i)$. On unstopped complete paths, $Q'$ has the exact support where all $W_s(z) R_s(z)$ are positive. No compatibility check is imposed between probes, or between a probe and draws at or after its time.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), maintain the invariant that the past real list together with $V_i$ is a compatible set of distinct eligible vertices. At a free step, $H_v(i)$ checks equality, forbidden pairs, and missing triples with one past and one future vertex; the second union checks missing triples with two future vertices; null preserves the invariant; a forced step moves a vertex from $V_i$ to the past. Conversely, every original path realizing $V$ avoids $G_i(V)$ at free steps. Thus at free steps the conditional law is $P_i/(1 - g_i(V))$ including at null, and at forced steps it is a point mass. For (b), maintain separately for each live probe $(s, z)$ that $z$ is compatible with the past and all prescriptions in $V$ strictly preceding $s$; retiring $(s, z)$ before the draw at $s$ preserves exactness, and $R_s(z) > 0$ always.
+\end{proof}
+
+Before failure, $g_i(V), g'_i \le 10 \cdot 500 qp + O(Lp) \le 1/2$ and the null mass is at least $0.49$, so every conditional law in Lemma~\ref{lem:r3-B1B2} is well-defined and every free step has real density at most $2L$. For any good vertex $v$ and legal pre-draw history, $\sum_{a \in A_i} \int F_v(a, z)\, dP_i(z) \le h_v(i) + O(L^7 p)$ via $K_{vv}$, so every full discount exponent is at most $8000 q^2 p + O(L^7 qp)$ and $P_t(\{v\}) \ge (2m)^{-1} L^{-1}$ at an available forced slot (since $W_t(v) \ge 1$). Hence on any prefix ending at or before the first failed check, the new-to-original path likelihood ratio is at most
+\[
+(2mL)^8 \prod_{i\text{ free before boundary}} (1 - g'_i)^{-1} \le (2mL)^8 \exp(O(q^2 p)) = q^{O(1)},
+\]
+covering the failing update itself. Summing over disjoint first-failure prefixes proves that stopping remains negligible under $Q_V$ and $Q'$. Write $\E_Q^\circ$ for the unnormalized expectation setting integrands to $0$ on stopped paths.
+
+\begin{lemma}[Comparison estimate]\label{lem:r3-comp}
+For at most two new actual slots $D_0$ and two probes $Z$, set
+\[
+M = (2m)^{|D_0|} \E_{Q_U}^\circ\Bigl[\ind_{\{D_0\text{ realized}\}} \prod_{(s, z) \in Z} W_s(z) R_s(z)\Bigr].
+\]
+Then, with a constant independent of vertices and times,
+\begin{equation}\label{eq:r3-comp}
+|M - 1| \le O(L^{1000})\Bigl(q^{-1}\log^2 q + q^2 \sum_{\{x, y\}} C(x, y) + \ind_{\mathrm{conflict}}\Bigr),
+\end{equation}
+where the sum runs over pairs of slots in $V \cup Z$ containing at least one new slot in $J := D_0 \cup Z$, and $\mathrm{conflict}$ holds if any new slot is ineligible, coincides with another slot, participates in a forbidden triple of actual slots, or is a probe in a forbidden triple with two strictly earlier actual slots (plus forbidden $B$-pairs of actual slots or of a probe with a strictly earlier actual slot when $B \ne \varnothing$).
+\end{lemma}
+
+\begin{proof}
+If a conflict occurs, $0 \le M \le (4L)^{|D_0|} L^{|Z|}$ by the density and weight bounds, giving~\eqref{eq:r3-comp}. Otherwise Lemma~\ref{lem:r3-B1B2} applies. Write $g_i = g_i(U)$, $\Delta_i = g'_i - g_i$, and $D_x = -\log R_s(x)$ for $(s, x) \in J$. Adding the new hazard sets $H_x(i)$ ($x \in J_i$) one by one loses only overlaps meeting $J$, while the at most $\binom{8}{2} + 2\cdot 8 = 44$ pair neighborhoods contribute at most $44 \cdot Lp/2 \le 100 Lp$ in total. Thus
+\[
+\Bigl|\sum_{x \in J_i} h_x(i) - \Delta_i\Bigr| \le 100 Lp + \sum_{\{x, y\}\text{ live, meeting } J} P_i(H_x(i) \cap H_y(i)).
+\]
+For each live pair $\{x, y\}$ meeting $J$, equality and $B$ contribute $O(L(p + 1/m))$ per step; distinct past positions contribute at most $(L/2)p \sum_{a \ne b} K_{xy}(a, b) \le L^7 p$ per step; the same past position $r < i$ contributes $O(Lp)$ if $r$ is forced (at most $8$ choices), and if $r$ is free we bound $dP_i(z) \le (L/2) dz$ first and the subprobability of $X_r$ by $2L\, da$, giving at most $L^2 C(x, y)$ per $(r, i)$ ($O(N^2)$ choices). Summing over $i$ bounds $\sum_i \E_{Q'}^\circ P_i(H_x(i) \cap H_y(i)) \le O(L^7 qp + Lqp + L^2 q^2 C(x, y))$. Likewise, for $(s, x) \in J$, bounding its discount over $r < i < j < s$ gives the same pair bound when $j$ is forced, and $O(L^2 q^3 p^2)$ when $j$ is free (condition before $j$: $X_j$ hits a given $(a, z)$ with probability at most $2Lp$, while the recorded mass for $F_x(a, z)$ is at most $Lp/2$).
+
+On the support of $Q'$, $W_s(x) = \prod_{i < s}(1 - h_x(i))^{-1}$ (including forced and null steps), so changing measure from $Q_U$ to $Q'$ gives $M = \E_{Q'}^\circ e^\Lambda$ where
+\[
+\Lambda = \sum_{i \notin \mathrm{times}(V)} \bigl[\log(1 - g'_i) - \log(1 - g_i)\bigr]
+- \sum_{i \in \mathrm{times}(D_0)} \log(1 - g_i)
+- \sum_i \sum_{x \in J_i} \log(1 - h_x(i)) - \sum_{x \in J} D_x.
+\]
+Linearizing logarithms costs $O(N(qp)^2)$ (using $|\log(1-z)+z| \le 2z^2$ for $0 \le z \le 1/2$), and the at most $8$ skipped steps cost $O(qp)$ altogether. Hence $\E_{Q'}^\circ |\Lambda| \le O(L^7)(qp + q^3 p^2 + q^2 \sum C(x, y))$. Since the common-step log ratios are nonpositive and discounts are subtracted, $\Lambda \le 2|J| N \cdot 500 qp + O(qp)$, so $e^\Lambda = O(L^{100})$. Applying $|e^x - 1| \le |x| \max(1, e^x)$ and adding the negligible failure probability proves~\eqref{eq:r3-comp}. Note that no old-old pair $C(x, y)$ appears.
+\end{proof}
+
+\subsection{Likelihood expansion apart from the discounts}\label{subsec:r3-C}
+
+Write $\E_U = \E_{Q_U}^\circ$. Let $d^0$ be the discount summand counting only prescribed intermediates, $D^0$ its sum over prescribed targets, and $D_* \ge 0$ the full discount on prescribed targets minus $D^0$. Then the original probability of realizing $U$ without stopping, multiplied by $(2m)^{|U|}$, equals $\E_U \exp(A - D_*)$, where
+\[
+A = \sum_{i\text{ free}} \log(1 - g_i) - \sum_i \sum_{u \in U_i} \log(1 - h_u(i)) - \sum_{t\text{ prescribed}} \sum_{i < t} d^0_{it}(X_t).
+\]
+Even for up to eight actual prescriptions, graph $B$, and exclusions, linearizing logarithms costs $O(q^3 p^2)$, equality/$B$/pair neighborhoods cost $O(Lp)$ per step, within-position excess matches $D^0$, off-diagonal excess costs $O(L^7 p)$ per step via $K_{uv}$, and skipped prescribed steps cost $O(qp)$, giving $|A| = O(q^3 p^2 + L^7 qp) = O(L^{10} q^{-1} \log^2 q)$. Since $\E_U D_* = O(L^2 q^3 p^2)$, the normalized assignment probability is $1 + O(q^{-0.98})$, and expanding $e^A$ gives
+\begin{equation}\label{eq:r3-C2}
+(2m)^{|U|} \Prb(U\text{ realized, no stop}) = 1 + \E_U A - \E_U(1 - e^{-D_*}) + \cE.
+\end{equation}
+
+We isolate the terms in $\E_U A$ up to $\cE$. Write $M_{ui}(z) = \sum_{a \in A_i} F_u(a, z)$. After expanding logarithms to second order, the retained terms are:
+\begin{enumerate}[leftmargin=1.5em]
+\item At prescribed times $i$: $\sum_{u \in U_i} \int M_{ui}\, dP_i$.
+\item At free times $i$, for each distinct unordered pair $\{u, v\} \subseteq U_i$:
+\[
+\int \sum_{a \ne b} F_u(a, z) F_v(b, z)\, dP_i(z)
+- \Bigl(\int M_{ui}\, dP_i\Bigr)\Bigl(\int M_{vi}\, dP_i\Bigr)
+- \int F_u(v, z)\, dP_i(z).
+\]
+\end{enumerate}
+Let us verify all discarded terms summed over $i$. Equality costs $O(qL/m)$, cubic Taylor terms cost $O(q^4 p^3)$, and omitted quadratic terms at prescribed steps cost $O(q^2 p^2)$. At a prescribed step, replacing a union by its sum (or retaining $d^0$) costs $O(L^7 p)$ off-diagonal and $O(L^2 q C(u, v) + Lp)$ same-index (mean $O(L^2 q p^2)$ even with one root fixed). In the free-step quadratic part $(\sum h_u^2 - g_i^2)/2$, replacing $g_i$ by $\sum h_u$ and $h_u$ by $\int M_{ui}\, dP_i$ has summed first-order difference $O(L^2 q^2 C(u, v) + L^7 qp)$ times $O(Lqp)$, yielding uniform $q^{-2}$ plus a term of supremum $q^{-1}$ and mean $q^{-3}$ with one root fixed.
+
+For the free-step linear union excess at fixed $z$, subtracting $d^0$ and within-root repetitions leaves $(\text{occupied indices}) - \ind_{\{\text{any hit}\}} - (\text{within-root repetitions})$, which equals the number of distinct-index distinct-root pairs whenever there are at most two hits or all hits share one index. For $h \ge 3$ hits spanning at least two indices, the discrepancy is $O(h^2)$ while the number of hit triples spanning at least two indices is at least $\binom{h-1}{2}$. Enumerating the index patterns (three free indices: $O(L^4 q^4 p^3)$; two free indices with one repeated at $u, v$: $O(L^3 q^3 p C(u, v))$; one fixed and one free: $O(L^2 q^2 p^2)$; one fixed and two free: $O(L^3 q^3 p^3)$; two fixed and one free: $O(L^2 q^2 p^2)$; two distinct fixed indices: $O(Lqp)$ supremum and $O(Lqp^2)$ single-fixed mean) bounds every triple error and also justifies dropping fixed indices from all main terms. Finally, intersections among pair exclusions in $g_i$, or between a pair exclusion and a past hit, cost at most $O(Lqp)$ uniformly and $O(Lqp^2)$ single-fixed (or $O(L^2 q^2 p^2)$ with a free past hit).
+
+\subsection{Evaluating main terms and past-position tables}\label{subsec:r3-D}
+
+Retaining only free past indices in the displayed terms of Subsection~\ref{subsec:r3-C} (equal past indices in the product of two integrals cost $O(L^2 q^2 p^2)$) and applying Lemma~\ref{lem:r3-comp} reduces $\E_U A$ to four uniform integrals (with signs $+, -, +, -$ and factors $2^{-2}, 2^{-1}, 2^{-3}, 2^{-4}$):
+\[
+\begin{array}{c|c|c|c}
+\text{Row} & \text{Integrand} & \text{Time multiplicity} & \text{Regularized value} \\ \hline
+\text{D1} & F_u(a, z) & O(q) & d + O(q^{-4} + 1/m) \\
+\text{D2} & F_u(v, z) & O(q) & d + O(q^{-4} + 1/m) \\
+\text{D3} & F_u(a, z) F_v(b, z) & O(q^3) & d^2 + O(p q^{-4} + 1/m) \\
+\text{D4} & F_u(a, z) F_v(b, w) & O(q^3) & d^2 + O(p q^{-4} + 1/m)
+\end{array}
+\]
+Integrating the free past vertices first gives the regularized values, which depend only on the prescribed times. Every row has crude supremum $O(q^{-1})$ up to logs, so the uniform $q^{-1}$ term in~\eqref{eq:r3-comp} costs $q^{-2}$. For the $C$, bad-slot, coincidence, and conflict errors in~\eqref{eq:r3-comp}:
+\begin{itemize}[leftmargin=1.5em]
+\item In D2, averaging either endpoint bounds the probe subdensity by $p$; a bad probe gives $p$ uniformly and $pf$ averaged; a $C$ between $z$ and an endpoint gives $p^3$ (or $T(u) \le q^{1.9} p^3$ when the opposite endpoint is fixed).
+\item In D1, D3, D4, each new variable has subdensity at most $p$ (or $p^2$) even with all roots fixed. A $C$ between a new variable and a fixed vertex costs $p^2$; a $C$ between two new variables of one triple gives $\int F_u(a, z) C(a, z)\, da\, dz = T(u) \le q^{1.9} p^3$ when $u$ is fixed and $p^3$ averaged; a $C$ across triples costs $p^2$ even with one root fixed.
+\item For a forbidden triple conflict in~\eqref{eq:r3-comp}, an external root integrates for $p$ (or, if fixed, the remaining two slots have joint subdensity at most $p$ or $p^2$ after averaging displayed roots). Without an external root, probe conflicts and actual conflicts in D1/D4 peel directly; in D3, an actual conflict $F_u(a, b)$ with $v$ fixed equals $\int F_v(b, z) C(b, z)\, db\, dz = T(v) \le q^{1.9} p^3$.
+\end{itemize}
+All four rows therefore evaluate to time-only constants modulo $\cE$.
+
+To organize both the past-position cases here and the discount moments of Subsection~\ref{subsec:r3-E} uniformly, represent a product of missing triples as a list of 3-letter words (for instance \texttt{uaz yaz ybw kbw} denotes $\int F_u(a,z)F_y(a,z)F_y(b,w)F_k(b,w)$ over all letters outside the fixed set $R$, where $k$ stands for $X_k$). For a set of words $E$ and fixed letters $R$, define the peeling exponent $b(E, R)$ recursively: start at $0$, maximize over $2 + b(E \setminus E_x, R)$ for every occurring $x \notin R$ (where $E_x$ is the set of words containing $x$), and also over $4.1$ or $6.1$ whenever $E$ contains the $T$ pattern~\eqref{eq:r3-TS} or $S$ pattern~\eqref{eq:r3-S} with a good root in $R$ and all auxiliary letters outside $R$. By induction on $|E|$, the uniform integral is at most $q^{-b(E, R)}$ up to logs. Subtracting the number $t$ of independent unreserved time choices gives certified rates $s/c/g$ (supremum / single-fixed / global) before logs and $L$ losses. Time rules respect $a < i < j < t_u$ for one discount copy, $b < h < j < t_v$ (common intermediate) or $b < h < k < t_v$ with $j < k$ (distinct intermediates), and $b < h < k < j < t_u$ for the free discount paid by $y$; any weak-order tie reducing unreserved time blocks by $1$ adds $1$ to every rate. Tables~\ref{tab:r3-D}--\ref{tab:r3-comp} list all past-position cases and comparison errors (verified symbolically by \texttt{scripts/diagrams\_v2.py}).
+
+\begin{table}[ht]
+\centering
+\caption{Past-position cases in D and single-factor/common-time discount rows in E ($r = 3$). Rates $s/c/g$ omit logs and $L$; U denotes uniform margin $s - 1.95$, D denotes margins over $(0.95, 1.045, 2.8)$.}\label{tab:r3-D}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrll@{}}
+\toprule
+Family & Past & Integral & Fixed & $t$ & Rates & Slack \\
+\midrule
+D1 & free & \texttt{uaz} & \texttt{ru} & 1 & main & see~\eqref{eq:r3-comp} \\
+D1 & fixed & \texttt{usz} & \texttt{rsu} & 0 & 2/2/2 & U+0.05 \\
+D2 & none & \texttt{uvz} & \texttt{uv} & 1 & main & see~\eqref{eq:r3-comp} \\
+D3 & $a,b$ & \texttt{uaz vbz} & \texttt{uv} & 3 & main & see~\eqref{eq:r3-comp} \\
+D3 & $r,b$ / $a,r$ & \texttt{urz vbz} / \texttt{uaz vrz} & \texttt{uvr} & 2 & 2/2/2 & U+0.05 \\
+D3 & $r,s$ & \texttt{urz vsz} & \texttt{uvrs} & 1 & 1/3/3 & D+0.05/1.955/0.2 \\
+D4 & $a,b$ & \texttt{uaz vbw} & \texttt{uv} & 3 & main & see~\eqref{eq:r3-comp} \\
+D4 & $a,a$ / $r,b$ / $a,r$ & \texttt{uaz vaw} (etc.) & \texttt{uv}/\texttt{uvr} & 2 & 2/2/2 & U+0.05 \\
+D4 & $r,r$ / $r,s$ & \texttt{urz vrw} / \texttt{urz vsw} & \texttt{uvr}/\texttt{uvrs} & 1 & 3/3/3 & U+1.05 \\
+\midrule
+M1 & $a$ & \texttt{uaz yaz} & \texttt{u} & 3 & main & see~\eqref{eq:r3-comp} \\
+M1 & $r$ & \texttt{urz yrz} & \texttt{ur} & 2 & 2/2/2 & U+0.05 \\
+two free & $a$ / $r$ & \texttt{uaz yaz kaz} / \texttt{urz yrz krz} & \texttt{u}/\texttt{ur} & 4/3 & 2/2/2; 3/3/3 & U+0.05; U+1.05 \\
+already paid & $a$ & \texttt{uaz yaz vaz} & \texttt{uv} & 3 & 1/3/3 & D+0.05/1.955/0.2 \\
+already paid & $r$ & \texttt{urz yrz vrz} & \texttt{uvr} & 2 & 2/4/4 & U+0.05 \\
+\midrule
+M2 & $a,b$ & \texttt{uaz yaz ubw ybw} & \texttt{u} & 5 & main & see~\eqref{eq:r3-comp} \\
+M2 & $a,a$ / $r,b$ / $a,r$ & \texttt{uaz yaz uaw yaw} (etc.) & \texttt{u}/\texttt{ur} & 4 & 2/2/2 & U+0.05 \\
+M2 & $r,r$ / $r,s$ & \texttt{urz yrz urw yrw} (etc.) & \texttt{ur}/\texttt{urs} & 3 & 3/3/3 & U+1.05 \\
+diff.\ roots & $a,b$ & \texttt{uaz yaz vbw ybw} & \texttt{uv} & 5 & 1/3/3 & D+0.05/1.955/0.2 \\
+diff.\ roots & $a,a$ / $r,b$ / $a,r$ & \texttt{uaz yaz vaw yaw} (etc.) & \texttt{uv}/\texttt{uvr} & 4 & 2/4/4 & U+0.05 \\
+diff.\ roots & $r,r$ / $r,s$ & \texttt{urz yrz vrw yrw} (etc.) & \texttt{uvr}/\texttt{uvrs} & 3 & 3/5/5 & U+1.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Products at distinct free times ($j < k$) and products with the free discount paid by $y$ ($r = 3$), together with comparison errors of~\eqref{eq:r3-comp} on the six main rows.}\label{tab:r3-comp}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrll@{}}
+\toprule
+Family & Past & Integral & Fixed & $t$ & Rates & Slack \\
+\midrule
+$v = u$ & $a,b$ & \texttt{uaz yaz ubw kbw} & \texttt{u} & 6 & 2/2/2 & U+0.05 \\
+$v = u$ & $a,a$/$a,y$/$a,r$/$r,b$ & \texttt{uaz yaz uaw kaw} (etc.) & \texttt{u}/\texttt{ur} & 5 & 3/3/3 & U+1.05 \\
+$v = u$ & $r,y$/$r,r$/$r,s$ & \texttt{urz yrz uyw kyw} (etc.) & \texttt{ur}/\texttt{urs} & 4 & 4/4/4 & U+2.05 \\
+$v \ne u$ & $a,b$ & \texttt{uaz yaz vbw kbw} & \texttt{uv} & 6 & 2/2/2 & U+0.05 \\
+$v \ne u$ & $a,a$/$a,y$/$a,u$/$a,r$/$r,b$ & \texttt{uaz yaz vaw kaw} (etc.) & \texttt{uv}/\texttt{uvr} & 5 & 3/3/3 & U+1.05 \\
+$v \ne u$ & $r,y$/$r,u$/$r,r$/$r,s$ & \texttt{urz yrz vyw kyw} (etc.) & \texttt{uvr}/\texttt{uvrs} & 4 & 4/4/4 & U+2.05 \\
+\midrule
+paid by $y$ & $a,b$ & \texttt{uaz yaz ybw kbw} & \texttt{u} & 6 & 2/2/2 & U+0.05 \\
+paid by $y$ & $a,a$/$a,r$/$r,b$ & \texttt{uaz yaz yaw kaw} (etc.) & \texttt{u}/\texttt{ur} & 5 & 3/3/3 & U+1.05 \\
+E2 ($a=X_k$) & $k,b$ & \texttt{ukz ykz ybw kbw} & \texttt{u} & 5 & 1.1/1.1/3 & D+0.15/0.055/0.2 \\
+paid by $y$ & $k,r$ & \texttt{ukz ykz yrw krw} & \texttt{ur} & 4 & 2/2.1/4 & U+0.05 \\
+paid by $y$ & $r,r$/$r,s$ & \texttt{urz yrz yrw krw} (etc.) & \texttt{ur}/\texttt{urs} & 4 & 4/4/4 & U+2.05 \\
+\midrule
+\multicolumn{2}{@{}l}{Comparison error on main $I$} & Slot rule & & & Rates & Slack \\
+\midrule
+\multicolumn{2}{@{}l}{$q^{-1} I$ (uniform term)} & all uniform errors in~\eqref{eq:r3-comp} & & & 2/2/2 & U+0.05 \\
+\multicolumn{2}{@{}l}{$q^2 I F_x(s,t') F_v(s,t')$} & distinct $x, v$, $\ge 1$ new, fresh $s, t'$ & & & 1/1.1/3 & D+0.05/0.055/0.2 \\
+\multicolumn{2}{@{}l}{$I \ind_{\{x\text{ bad}\}}$} & any new slot $x$ & & & 1/2.9/2.9 & D+0.05/1.855/0.1 \\
+\multicolumn{2}{@{}l}{$I \ind_{\{x=v\}}$} & any pair meeting a new slot & & & $\ge$ 5/5/5 & U+3.05+ \\
+\multicolumn{2}{@{}l}{$I F_x(v, w)$ / $I F_z(v, w)$} & actual triple (non-$C^*$) or probe conflict & & & 1/1.1/3 & D+0.05/0.055/0.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discounts involving free intermediate vertices}\label{subsec:r3-E}
+
+At a free time $j$ with real draw $y$ and a prescribed vertex $u$ at $t_u > j$, write
+\[
+b_{uj} = \sum_{i < j} \sum_{a \in A_i} \int F_u(a, z) F_y(a, z)\, dP_i(z)
+\]
+(zero at null). By Subsection~\ref{subsec:r3-B}, $b_{uj} \le 8000 q^2 p + O(L^7 qp)$, and the same cap holds for the full discount paid by any extra good prescription $y$, so exponentiating bounded sums costs $O(L^{100})$.
+
+\emph{Separating the losses.} Put $\phi(b) = 1 - e^{-b}$. At fixed $i, a, z, u$ with a hit by $u$, let $n$ count free intermediate hits and $P$ indicate an intermediate prescribed hit. Then $0 \le n - \ind_{\{n > 0\}}(1 - P) \le \binom{n}{2} + nP$. Since $\phi$ is $1$-Lipschitz on $[0, \infty)$, the ``two free hits'' and ``already paid'' rows of Table~\ref{tab:r3-D} control $\sum b_{uj} - D_*$. Next, $0 \le \sum \phi(b) - \phi(\sum b) \le \sum_{\alpha < \gamma} b_\alpha b_\gamma$. For distinct times $j < k$, conditioning just before $k$ bounds $\E[b_{vk} \mid \text{past}] \le O(L^2 q^2 p^2)$, giving total $O(L^4 q^6 p^4)$ (matching the distinct-time rows in Table~\ref{tab:r3-comp}); at the same $j$, roots must be distinct and $\int C(u, y) C(v, y)\, dy$ is at most $p^3$ uniformly and $p^4$ with one root fixed (Table~\ref{tab:r3-D}). Thus
+\[
+\E_U \phi(D_*) = \sum_{j, u} \E_U \phi(b_{uj}) + \cE.
+\]
+
+\emph{Forcing the intermediate draw.} For free $j$ and good $y$ distinct from and compatible with $U$, put $V = U \cup \{(j, y)\}$. On the common unstopped support with $X_j = y$, the full discounts on old targets cancel, yielding the exact identity
+\[
+2m \frac{Q_U(\text{path})}{Q_V(\text{path})} = \exp(A_V - A_U + D_V^0 - D_U^0 - D_y^{\mathrm{all}}) = e^{\Xi},
+\]
+where $\Xi = A_V - A_U + H - R$, with $D_y^0$ the prescribed-only discount paid by $y$, $R = D_y^{\mathrm{all}} - D_y^0$, and $H = D_V^0 - D_U^0 - D_y^0$ satisfying $0 \le H \le \sum_{v \in U_j} b_{vj}$. Replacing $\Xi$ by $b_{uj}$ after multiplying by $\phi(b_{uj})$ gives
+\[
+|e^\Xi - e^{b_{uj}}|\phi(b_{uj})
+\le O(L^{100})\Bigl[(|A_V| + |A_U|) b_{uj} + \sum_{v \in U_j \setminus \{u\}} b_{uj} b_{vj} + \Bigl(\sum_{v \in U_j} b_{vj} - H\Bigr) + b_{uj} R\Bigr].
+\]
+Summing over $j, u$ and integrating over eligible good $y$ under $\E_V$: the first term has uniform order $q^{-2}$ by Subsection~\ref{subsec:r3-C} and M1; the next two are the common-time different-root and already-paid rows. For the product $b_{uj} R$, bound $R$ by the sum over free $k < j$, $h < k$, $b \in A_h$ of $\int F_y(b, w) F_{X_k}(b, w)\, dP_h(w)$. Whenever $k$ is distinct from both past positions, integrating $X_k, w, y, z$ gives $p^4$ (Table~\ref{tab:r3-comp}). If $X_k$ is the first past draw ($a = X_k$) and the second past is free (row E2 in Table~\ref{tab:r3-comp}), the exact uniform integral after removing densities is
+\[
+\int F_u(a, z) F_y(a, z) F_y(b, w) F_a(b, w)\, da\, dz\, dy\, db\, dw
+= \int F_u(a, z) F_y(a, z) C(a, y)\, da\, dz\, dy = S(u).
+\]
+By~\eqref{eq:r3-S}, $S(u) \le q^{1.9} p^4$ for good $u$ and $\int S(u)\, du \le p^4$, giving rates $1.1 / 1.1 / 3$ with $O(q^5)$ time choices. If the second past is fixed, integrating $w, y, z$ gives $p^3$ with $O(q^4)$ choices; $X_k$ cannot be the second past since $k < h < k$ is impossible. Since $e^b \phi(b) = e^b - 1$ and $2m$ produces a factor $1/2$ on uniform integration, the loss in~\eqref{eq:r3-C2} becomes
+\begin{equation}\label{eq:r3-E3}
+\frac{1}{2} \sum_{j, u} \int_{y \in G_0:\ V\text{ allowed}} \E_V(e^{b_{uj}} - 1)\, dy + \cE.
+\end{equation}
+
+\emph{Concentration around $C^*(u, y)$.} Define $\beta_{uj}(y) = \binom{j - 1}{2} C^*(u, y)/4$, where
+\[
+C^*(u, y) = \int F_u(a, z) F_y(a, z)\bigl(1 - F_u(a, y)\bigr)\, da\, dz.
+\]
+Here $C^*$ integrates over all $a$ and $z$ (including bad vertices), whereas the process draws only good vertices; the difference is paid by the bad-slot row ($1 / 2.9 / 2.9$) in Table~\ref{tab:r3-comp}. The factor $1 - F_u(a, y)$ is mandatory because the actual draw $a$ must be compatible with both future prescriptions $u, y$ (the probe $z$ has no such restriction). By Taylor's theorem at $\beta_{uj}(y)$, replacing $b_{uj}$ by $\beta_{uj}(y)$ in~\eqref{eq:r3-E3} requires only integrated absolute bounds on $\delta_1 = \E_V b_{uj} - \beta_{uj}$ and $\delta_2 = \E_V b_{uj}^2 - \beta_{uj}^2$, since $\E_V (b_{uj} - \beta_{uj})^2 \le |\delta_2| + 2\beta_{uj}|\delta_1|$. Fixed-past rows of M1 and M2 have uniform rate at least $2$; removing the $O(q)$ prescribed past positions per $j$ (or $O(q^3)$ fixed/repeated pairs in the square) costs $O(q^2 p^2 + q^4 p^3)$. Applying Lemma~\ref{lem:r3-comp} to the remaining free-past M1 and M2 integrals (with $1 - F_u(a, y)$ retained on each actual leaf before invoking~\eqref{eq:r3-comp}):
+\begin{itemize}[leftmargin=1.5em]
+\item Each new variable has subdensity at most $p^2$ (one copy) or $p^3$ (two copies) after integrating $y$. For $C(a, y)$ or $C(z, y)$, dropping the second copy (cost $p$) leaves $S(u)$, giving $q^{1.9} p^4$ for fixed $u$ and $p^4$ averaged.
+\item Within one copy, $C(a, z)$ yields $T(u) \le q^{1.9} p^3$ for fixed $u$; across copies, $C$ yields $p^2$ even with $u$ fixed.
+\item External-root conflicts integrate for $p$ (or, if the external root is fixed, the remaining pair has subdensity at most $p^2$ or $p^3$ after averaging $u, y$). Internal probe conflicts or $F_u(a, b), F_y(a, b)$ peel directly for a factor $p$.
+\end{itemize}
+All error rates appear in the bottom block of Table~\ref{tab:r3-comp}.
+
+\emph{Domain of the deterministic singleton.} Enlarge the integration domain in~\eqref{eq:r3-E3} \emph{only within $G_0$} (never adding bad $y$). Since $0 \le e^{\beta_{uj}(y)} - 1 \le O(L^{100}) q^2 C(u, y)$, the four genuine domain changes are:
+\begin{itemize}[leftmargin=1.5em]
+\item restoring $y = v$ (a root): $q^3 \int \ind_{\{y=v\}} C(u, y)\, dy \le q^3 p/m$ (rates $9/9/9$);
+\item restoring the neighborhood of $u, v$: $q^3 \int F_u(v, y) C(u, y)\, dy$ (rates $1 / 1.1 / 3$; with $v$ fixed, the integral over $u, y$ is $T(v) \le q^{1.9} p^3$);
+\item restoring the neighborhood of $v, r$ disjoint from $u$: $q^3 \int F_v(r, y) C(u, y)\, dy$ (rates $1 / 3 / 3$);
+\item restoring prescribed $j < t_u$: $O(q^2) \int C(u, y)\, dy$ (rates $2 / 2 / 2$).
+\end{itemize}
+Define
+\[
+L_t(u) = -\frac{1}{2} \sum_{j < t} \int_{y \in G_0} \bigl(e^{\beta_{uj}(y)} - 1\bigr)\, dy,
+\qquad
+l(u) = \frac{1}{N} \sum_{t=1}^N L_t(u).
+\]
+Then the negative loss in~\eqref{eq:r3-C2} is $\sum_{u \in U} L_{t_u}(u)$ modulo $\cE$, and $|l(u)| \le \max_t |L_t(u)| \le O(L^{100} q^3 p^2) \le q^{-0.98}$.
+
+\subsection{Seeded inclusion law}\label{subsec:r3-F}
+
+Put $\rho = N/(2m)$. Summing the time-assignment estimates over injections of a fixed good $s$-set $S$ ($s \le 3$) into $\{1, \dots, N\}$ and dividing by $\rho^s$ gives
+\begin{equation}\label{eq:r3-F4}
+\frac{\Prb(S \subseteq K_{\mathrm{good}})}{\rho^s} = 1 + c_s + \sum_{u \in S} l(u) + \cE,
+\end{equation}
+where $|c_s|, |l| \le q^{-0.98}$ ($c_0 = 0$) and $1 + c_s = \frac{(N)_s}{N^s}(1 + \E_{\mathbf{t}} a(\mathbf{t}))$ collects the deterministic regularized terms of Subsection~\ref{subsec:r3-D}. Conditioning on no stop and at least $5q$ real draws changes probabilities negligibly. Under extra exclusions and forbidden graph $B$, the coarse estimate $1 + O(q^{-0.98})$ holds uniformly on eligible good sets.
+
+First sample a seed set $T$ of at most three bad vertices with $\Prb(J \subseteq T) = \rho^{|J|}$ for every allowed bad set $J$ of size at most $3$ (and $0$ for forbidden triples). Downward subtraction from size $3$ to $0$ yields a valid law because the strict-superset sum above $J$ is at most $\rho^{|J|}(e^{mf\rho} - 1) < \rho^{|J|}$. Conditional on $T$, run the good process with the links of $T$ forbidden as $B$ and pair neighborhoods of $T$ excluded, conditioning on success and at least $5q$ real draws separately for each $T$. Let $K$ be the resulting clique ($5q \le |K| \le N + 3$).
+
+Relax the uniform term in~\eqref{eq:r3-err} from $q^{-1.95}$ to $q^{-1.85}$, denoting the relaxed class by $\cE_F$. For bad $x$ and good $u$, set $B_x(u, y) = F_x(u, y)$ and
+\[
+l'_x(u) = \frac{1}{2N} \sum_{t=1}^N \sum_{j < t} \int_{y \in G_0} B_x(u, y)\bigl(e^{\beta_{uj}(y)} - 1\bigr)\, dy,
+\]
+so $0 \le l'_x(u) \le -l(u) \le q^{-0.98}$ and $l(u) + l'_x(u) = -\frac{1}{2N} \sum_{t, j < t} \int_{y \in G_0,\, B_x(u,y)=0} (e^{\beta_{uj}(y)} - 1)\, dy$ with the exact same $G_0$ and $\beta$. Writing $l_*(v) = l(v)$ on good $v$ and $l_*(x) = c_2 - c_3$ on bad $x$, we claim that for every present triple $e$,
+\begin{equation}\label{eq:r3-F5}
+a_e := \frac{\Prb(e \subseteq K)}{\rho^3}
+= 1 + c_3 + \sum_{v \in e} l_*(v)
++ \sum_{\substack{x, u \in e \\ x\text{ bad},\ u\text{ good}}} l'_x(u) + \cE_F,
+\end{equation}
+and separately $a_e = 1 + O(q^{-0.98})$ uniformly.
+
+To prove~\eqref{eq:r3-F5}, let $b$ be the number of bad vertices in $e$ and condition on the bad part of $e$ lying in $T$ (probability $\rho^b$). Any extra seed occurs with conditional probability $O(qf)$; on eligible extra-seed branches, replacing the proposed main term by the coarse estimate costs $O(qf q^{-0.98}) = O(q^{-1.88})$, absorbed by $\cE_F$. Ineligibility due to extra seeds costs at most
+\[
+O(1)\Bigl(\sum_{\{v, w\} \subset e} q \int_{z\text{ bad}} F_v(w, z)\, dz + \sum_{v \in e} q^2 \iint_{z, z'\text{ bad}} F_v(z, z')\, dz\, dz'\Bigr),
+\]
+whose first terms are $O(qp)$ with single-fixed mean $O(qfp)$ and whose second terms are uniformly $O(q^2 fp) = O(q^{-1.9} \log q) \subset \cE_F$. On the exact-seed branch:
+\begin{itemize}[leftmargin=1.5em]
+\item If $b = 0$, \eqref{eq:r3-F4} applies directly.
+\item If $b \ge 2$, the coarse error $O(q^{-0.98})$ absorbs all corrections and gains $O(f^2)$ globally and $O(f)$ with any single vertex fixed.
+\item If $b = 1$, say $e = \{x, u, v\}$ with $x$ bad, the main term in~\eqref{eq:r3-F5} equals $1 + c_2 + [l(u) + l'_x(u)] + [l(v) + l'_x(v)]$. At fixed $x$, $B = B_x$ and there are no extra exclusions; we need a uniform $O(q^{-0.98})$ bound and mean $O(q^{-1.1})$ (before logs) over both good roots $u, v$. In~\eqref{eq:r3-comp}, hazard intersections with $B$ cost $O(qLp)$; in C, lone $B$-hits cancel except at prescribed times ($O(Lp)$), quadratic changes cost $O(L^2 q^2 p^2)$, and pairwise $B$-intersections average to $O(Lqp^2)$ over both roots; in D and E, every added $B$-conflict gains $p$ upon averaging both roots $u, v$ (or $u, y$ in E), while the single exception $\int B_x(u, y) C(u, y)\, du\, dy = T(x)$ (which can be large since $x$ is bad) is retained inside $l(u) + l'_x(u)$ rather than discarded.
+\end{itemize}
+
+\subsection{Exact correction on a random subset}\label{subsec:r3-G}
+
+For any fixed $t$ and distinct vertices $v_1, \dots, v_t$, $\Prb(\{v_1, \dots, v_t\} \subseteq K) \le 2 (40 Lq / m)^t$. Given demands $d_e \in [1 - q^{-1.8}, 1 + q^{-1.8}]$ on present triples, write
+\[
+\frac{d_e}{a_e} - 1 = \sum_{v \in e} h_v + \sum_{P \subset e,\, |P| = 2} h_P + h_e,
+\]
+with $h_v = -c_3/3 - l_*(v)$, $h_{xu} = -l'_x(u)$ on mixed pairs (zero on other pairs), and $h_e$ defined by the identity (extended by $0$ on missing triples). Putting $A_e = a_e - 1$ and $M_e = c_3 + \sum l_* + \sum l'_x$, the algebraic identity
+\begin{equation}\label{eq:r3-recip}
+h_e = \frac{d_e - 1}{a_e} - (A_e - M_e) + \frac{A_e^2}{a_e}
+\end{equation}
+holds with $A_e^2 / a_e = O(q^{-1.96})$ uniformly. Thus $|h_v|, |h_P| = O(q^{-0.98})$, and $|h_e| \le O(q^{-1.8}) + \min(O(q^{-0.98}), D)$.
+
+Put $w_e = h_e^2$ and $\lambda = 40 Lq/m$. For every fixed $J$ of size $j \le 3$ and large $q$,
+\[
+\sum_{e \supseteq J} w_e \lambda^{3-j} \le q^{-0.02}:
+\]
+at $j = 0$, $O(L^3 q^3(q^{-3.6} + q^{-3.75})) = O(L^3 q^{-0.6})$; at $j = 1$, using $\min(O(q^{-0.98}), D)^2 \le O(q^{-0.98}) D$ gives $O(L^2 q^2(q^{-3.6} + q^{-2.025})) = O(L^2 q^{-0.025}) \le q^{-0.02}$; at $j = 2, 3$, $O((Lq)^{3-j} q^{-1.96})$. Expanding the $6000$-th moment of $\sum_{e \subseteq K} w_e$ (grouping each new triple by its intersection with prior vertices in at most $18001^3$ ways, each contributing at most $q^{-0.02}$) and applying Markov's inequality at $q^{-0.01}$ shows $\sum_{e \subseteq K} h_e^2 = o(1)$ except with probability $O(q^{-60})$. Since $K$ has at most $3$ bad vertices, the singleton and mixed-pair squares on $K$ are deterministically $O(q^{-0.96})$. Hence $\sum_{\varnothing \ne S \subseteq K,\, |S| \le 3} h_S^2 = o(1)$ on a good event of probability $1 - O(q^{-60})$.
+
+Replacing $a_e$ by $\Prb(e \subseteq K,\ \text{good})/\rho^3$ in the definition of $h_e$ alters $h_e$ by $o(q^{-13})$ (since $\rho^{-3} = O(q^{27})$), preserving $\sum_{\varnothing \ne S \subseteq K} h_S^2 = o(1)$ on every good $K$. On each good $K$, let $s_v \in \{-1, +1\}$ be independent fair signs and $R = \{v \in K : s_v = 1\}$. For any degree-$\le 3$ multilinear mean-zero Boolean polynomial $P$ with $\|P\|_2 = 1$, expanding $((U + V)^4 + (U - V)^4)/2 = U^4 + 6 U^2 V^2 + V^4$ and applying Cauchy--Schwarz gives $\|U + s V\|_4^2 \le \|U\|_4^2 + 3 \|V\|_4^2$, hence $\|P\|_4 \le 3^{3/2}$ by induction. By H\"older's inequality, $\|P\|_1 \ge \|P\|_2^3 / \|P\|_4^2 \ge 1/27$, so $\E[P_+] = \|P\|_1/2 \ge 1/54$. Since $|K| \ge 5q$, the contribution from $|R| < q$ is exponentially small by~\eqref{eq:martingale-tail} and Cauchy--Schwarz, so every unit functional achieves value at least $1/60$ on some sign vector with $|R| \ge q$. By hyperplane separation, the convex hull of sign-moment vectors with $|R| \ge q$ contains the Euclidean ball of radius $1/60$. Thus there exists a distribution on sign vectors of $K$ with $|R| \ge q$ and moments $\E[\prod_{v \in S} s_v] = h_S$ ($1 \le |S| \le 3$). For every triple $e \subseteq K$,
+\[
+\Prb(e \subseteq R \mid K) = 2^{-3} \E\Bigl[\prod_{v \in e} (1 + s_v) \;\Big|\; K\Bigr]
+= 2^{-3}\Bigl(1 + \sum_{\varnothing \ne S \subseteq e} h_S\Bigr) = \frac{d_e}{8 a_e}.
+\]
+Taking the unnormalized mixture over good $K$, replacing each $R$ by the uniform distribution on $\binom{R}{q}$ scaled by $\binom{|R|}{3}/\binom{q}{3}$ (which preserves every triple weight), and scaling globally by $8/\rho^3$ yields nonnegative $q$-clique weights realizing exact demand $d_e$ on every present triple.
+
+\subsection{Removing regularity and passing to \texorpdfstring{$n \ge q^{10}$}{large n}}\label{subsec:r3-H}
+
+Suppose first that $G$ has $m = q^{10}$ vertices and maximum missing codegree at most $pm/100$. Let $D_{xy}$ be the normalized missing codegree (zero diagonal), $D_x = \int D_{xy}\, dy$, and $D = \int D_x\, dx$. Assign initial trial deletion probabilities
+\[
+\pi_0(x, y, z) = d - D_{xy} - D_{xz} - D_{yz} + D_x + D_y + D_z - D \in [0.46 p, 0.53 p]
+\]
+to present triples. Averaging over $z$ before restricting to present triples yields $d - D_{xy}$, so expected normalized missing codegrees after deletion differ from $d$ by $E_{xy} = O(p^2/100 + p/m)$. Perform one linear correction pass on the probabilities before sampling: add $E_{xy} + E_{xz} + E_{yz} - E_x - E_y - E_z + E$ to $\pi_0$ on present triples. Probabilities remain in $[0, p]$ and the residual drops to $O((p + 1/m)^3) = o(q^{-4})$. Deleting present triples independently with these probabilities and conditioning on accuracy $q^{-4}$ at every pair fails with probability $\exp(-\Omega(q^2))$ by~\eqref{eq:martingale-tail}. Every originally present triple survives with probability $s_e \ge 1 - 2p$. Realizing demands $d'_e / s_e$ (for any $|d'_e - 1| \le q^{-3}$, since $O(q^{-3} + p) = o(q^{-1.8})$) on the surviving regular graph and averaging realizes $d'_e$ on $G$.
+
+Finally, for $n \ge m$ with $\Delta_2(F) \le 10^{-34} n \log(q)/q^2 = 10^{-4} p n$, draw a uniform $m$-subset conditioned on induced missing codegrees at most $pm/100$. Given any fixed triple in the sample, exposing two sample positions leaves at least $j = \lfloor pm/100 \rfloor - 3$ other unprescribed positions required to hit its missing neighborhood for a violation, costing at most $m^2 \binom{m}{j} (p/9000)^j$, which is negligible. Thus every present triple enters the sample with probability $s'_e = \tau(1 + o(q^{-10}))$, where $\tau = (m)_3/(n)_3$. Realizing demands $\tau/s'_e$ on the sample, averaging, and dividing by $\tau$ yields a fractional $K_q^{(3)}$-decomposition of $G$, completing the proof of Theorem~\ref{thm:main} for $r = 3$. \hfill$\square$
+
+\section{Exact Fractional Decompositions for Uniformity \texorpdfstring{$r \ge 4$}{r >= 4}}\label{sec:exact-r4}
+
+We now prove the upper bound in Theorem~\ref{thm:main} for every fixed uniformity $r \ge 4$: there exist $c_r > 0$ and $q_0(r)$ such that for all $q \ge q_0(r)$ and $n \ge q^{12r}$, every simple $r$-graph $G$ on $n$ vertices with $\Delta_{r-1}(F) \le c_r n \log(q)/q^{r-1}$ admits a fractional $K_q^{(r)}$-decomposition. The proof is independent of Section~\ref{sec:exact-r3} and uses Lemma~\ref{lem:stopping-r4} from Section~\ref{sec:approx}.
+
+\subsection{Parameters, constant hierarchy, bad-pair graph, and covered seed law}\label{subsec:r4-1}
+
+Put $a = r - 2 \ge 2$, $m = q^{12r}$, $p = \gamma \log(q)/q^{r-1}$, $d = p/2$, $L = q^\epsilon$, $N = 16q$, $\rho = N/(2m)$, and $b = p q^{1/10}$. Initially work on $m$ vertices where every distinct $(r-1)$-set has normalized missing codegree within $q^{-3r}$ of $d$, and allow present-edge demands $d_e$ within $q^{-0.70 r}$ of $1$. Define the common $(r-1)$-link and the bad-pair graph $B$:
+\[
+C(u, v) = \int F(u, \mathbf{x}) F(v, \mathbf{x})\, d\mathbf{x},
+\qquad
+B = \{uv : u \ne v,\ C(u, v) > p q^{-1/10}\},
+\]
+where $\mathbf{x}$ has length $r - 1$. Then $C \le p$ and $\int C(u, v)\, dv \le p^2$ for every $u$, so $\Delta(B) \le bm$.
+
+\emph{Constant hierarchy.} All constants are chosen in the fixed order
+\[
+r \;\longrightarrow\; H, D, M\text{ and slot counts} \;\longrightarrow\; \xi \;\longrightarrow\; \epsilon \;\longrightarrow\; \gamma \;\longrightarrow\; q \ge q_0(r).
+\]
+Specifically, $H = 10r$, $D = 100r$, and the inclusion-exclusion cutoffs $M$ and maximal slot counts depend only on $r$; next $\xi > 0$ is fixed small enough that $(2^{2r} + r^2) \xi < 0.1$ (Subsection~\ref{subsec:r4-7}); next $\epsilon > 0$ is chosen sufficiently small after these finite expansion sizes are set (with $r\epsilon \ll \xi$ and $\epsilon < 10^{-5}/r$) so that every fixed power of $L$ and $\log q$ appearing before high-moment arguments is at most $q^{0.001}$; then $\gamma > 0$ is chosen sufficiently small for Lemma~\ref{lem:stopping-r4} (e.g., $\gamma = \epsilon/(100 \cdot 4(C_{r-2}+1))$); finally $q \ge q_0(r)$ is taken sufficiently large. Write $O^*(q^t)$ for a bound allowing a constant, fixed powers of $\log q$, and a fixed power of $L$.
+
+Call a vertex set $J$ \emph{covered} if every vertex of $J$ has a $B$-neighbor in $J$ (the empty set is covered). Sample a random covered clique $T$ of size at most $r$ satisfying
+\begin{equation}\label{eq:r4-seed}
+\Prb(J \subseteq T) = \rho^{|J|}
+\qquad\text{for every covered clique } J\text{ with } |J| \le r.
+\end{equation}
+Downward subtraction from size $r$ to $0$ yields a valid distribution because, for fixed $J$, the relative mass of strict supersets is $O_r(qb + q^2 b) = o(1)$ (in a spanning forest on added vertices, a component attached to $J$ costs $O_r(qb)$ per vertex and an unattached component of size $k \ge 2$ costs $O_r(q^k b^{k-1})$). For any subset $U$ of bounded size (covered or not), the same count gives $\Prb(U \subseteq T) \le O_r(\rho^{|U|})$.
+
+Given $T$, run the null sampler $P_i(v) = W_i(v)/(2m)$ of Lemma~\ref{lem:stopping-r4} with forbidden graph $B$ outside $T$, condition separately for each $T$ on success and at least $5q$ real draws, and set $K$ to be the union of $T$ with the real draws. Then $5q \le |K| \le N + r$, all $B$-edges inside $K$ lie in $T$, and for every fixed $t$ and distinct vertices $v_1, \dots, v_t$,
+\begin{equation}\label{eq:r4-joint}
+\Prb(\{v_1, \dots, v_t\} \subset K) \le O_{r, t}(1)\Bigl(\frac{40 Lq}{m}\Bigr)^t.
+\end{equation}
+
+\subsection{Bookkeeping criterion for exact correction}\label{subsec:r4-2}
+
+We represent an array $f$ on present $r$-edges as
+\begin{equation}\label{eq:r4-decomp}
+f(e) = \sum_{S \subseteq e} f_S,
+\qquad
+\sum_{S \subseteq K,\, |S| \le r} |f_S|^2 = o(1)
+\end{equation}
+except with negligible probability in $q$ (including the empty coefficient $f_\varnothing$, with deterministic coefficients common to all $K$ and polynomially bounded). Our goal is~\eqref{eq:r4-decomp} together with $\sup_e |a(e) - 1| = o(1)$ for $a(e) := \Prb(e \subset K)/\rho^r$. The following rules follow directly:
+\begin{enumerate}[leftmargin=1.5em]
+\item Fixed sums preserve~\eqref{eq:r4-decomp}. For products, setting $h_U = \sum_{S \cup S' = U} f_S g_{S'}$ (ignoring $|U| > r$) multiplies the Euclidean norm on $K$ by at most $3^{r/2}$ via Cauchy--Schwarz. Arrays supported on subsets of the seed $T$ inside $K$ with bounded coefficients (such as indicators of specified $B$-edges) have bounded norm on $K$.
+\item A function of $s$ ordered vertices summed over injections into $e$ is stored on its underlying $s$-sets; unused arguments are summed out first at a constant falling-factorial cost.
+\item For a kernel $f$ on $s$ distinct arguments (extended by zero where needed), it suffices that for some fixed $\eta \ge 0.01$ (with $r\epsilon \ll \eta$) and every subset of $j$ fixed arguments ($0 \le j \le s$), uniformly in their values,
+\begin{equation}\label{eq:r4-L2}
+q^{s - j} \int |f|^2 \le q^{-\eta} \qquad (0 \le j \le s).
+\end{equation}
+Indeed, expanding a fixed $k$-th moment of the sum of squares on $K$ via~\eqref{eq:r4-joint} and integrating fresh variables in reverse order pays $O_{r,k}(q^{-\eta}(40L)^s)$ per factor; Markov's inequality at $q^{-\eta/2}$ for arbitrarily large fixed $k$ gives negligible failure, simultaneously over polynomially many parameter choices (including arbitrary fixed seed labels). Any uniform $O(q^{-r/2 - 0.01})$ error can always be stored on full edges.
+\item Summing a term over covered subsets $J \subseteq e$ (or restricting $J$ to be the exact nonisolated set of $B[e]$ by multiplying by $\prod(1 - B(x, y))$ over pairs meeting $e \setminus J$ and expanding) preserves~\eqref{eq:r4-decomp} whenever the remaining kernel has uniformly small norm on $K$.
+\end{enumerate}
+
+\subsection{Exact backward prefix identity}\label{subsec:r4-3}
+
+Fix $T$ and analyze the new draws under the null law $P_i(v) = W_i(v)/(2m)$. A slot is either an \emph{actual slot} (a prescribed real draw at a distinct time) or a \emph{probe} $(t, z)$ (observing $W_t(z)$ just before step $t$; probes may share times with anything). An assignment $S$ is \emph{compatible} if its actual slots together with $T$ form an allowed set, and each probe is eligible and separately compatible with $T$ and all actual slots strictly earlier than its time.
+
+Define $Y_i(S)$ just before time $i$ (set to $0$ if the process has stopped at or before prefix $i$), and $M_i(S) = \E[Y_i(S)]$, as follows:
+\begin{enumerate}[leftmargin=1.5em]
+\item Require all actual slots before $i$ to have occurred, and multiply by $2m$ per such slot.
+\item Require the past real draws together with all remaining actual slots and $T$ to be allowed, and each probe compatible with $T$ and all real draws and prescribed actual slots strictly earlier than its time (checking only draws already made and the given prescriptions).
+\item Multiply by $W_i(x)$ per pending actual slot and by $W_{\min(i, t)}(z)$ per probe $(t, z)$.
+\end{enumerate}
+Note that inside the backward recursion below, every probe is created at the current step $i$ and recursed to steps strictly before $i$, so every existing probe has time at least the current prefix; hence every existing probe is live, $W_{\min(i, t)}(z) = W_i(z)$ throughout the recursion, and any newly inserted actual past slot is strictly earlier than every existing probe.
+
+Clearly $M_1(S) = \ind_{\{S\text{ compatible}\}}$, $M_{N+1}(S)$ on actual slots alone is the scaled assignment probability, and $M_i(S) = O^*(1)$ for any bounded number of slots. At step $i$, let $V$ be the live slots (time strictly greater than $i$). Step $i$ is \emph{forced} if an actual slot lies at time $i$ and \emph{free} otherwise. At a free step, let $g$ be the $P_i$-mass of draws violating requirement~2, namely the union of $H_u(i)$ ($u \in V$) together with missing $r$-edges containing the draw and either at least two later actual slots, or one later probe and at least one later actual slot strictly before that probe (the remaining vertices from $T$ and $A_i$). Conditional integration of step $i$ multiplies the prefix integrand in expectation by $1 + D_i$ (up to newly stopped paths, whose error is negligible by Lemma~\ref{lem:stopping-r4} since $Y_i$ is polynomially bounded), where
+\begin{equation}\label{eq:r4-Di}
+D_i = \frac{1 - g}{\prod_{u \in V}(1 - h_u)} - 1\quad\text{(free step)},
+\qquad
+D_i = \frac{1}{\prod_{u \in V}(1 - h_u)} - 1\quad\text{(forced step)}.
+\end{equation}
+Hence for every terminal prefix $t$,
+\[
+M_t(S) = \ind_{\{S\text{ compatible}\}} + \sum_{i < t} \E[Y_i(S) D_i] + \text{negligible error}.
+\]
+Putting~\eqref{eq:r4-Di} over a common denominator, the numerator at a free step is
+\begin{equation}\label{eq:r4-num}
+\sum_{u \in V} h_u - g + \sum_{k \ge 2} (-1)^{k+1} \sum_{|I| = k} \prod_{u \in I} h_u
+\end{equation}
+(omitting $g$ at forced steps), and denominators expand geometrically. Each $h_u$ or $g$ integrates a test label $z$ against $W_i(z)/2$ and expands its union by inclusion-exclusion (omitting equality at negligible-for-our-purpose cost $O^*(q/m)$). Calling all hits at one test label a \emph{group}, a single group from $\sum h_u - g$ at a free step cancels unless it involves at least two live slots (since witnesses using one live slot are precisely those in its $h_u$). Inserting a new actual slot at each distinct unprescribed earlier real position used by the hits and a new probe at time $i$ for each group yields the exact identity
+\begin{equation}\label{eq:r4-ins}
+\E\bigl[Y_i(S) \cdot \text{(product of hit integrals)}\bigr]
+= 2^{-\#\text{new slots}} \int \Bigl(\prod_{E\text{ hit}} \ind_E\Bigr) M_i(S \cup \text{new slots}),
+\end{equation}
+summed over the specified time choices. (Each specified past real draw supplies $m$ times a uniform integral and a factor $(2m)^{-1}$, and each new probe is its own integration variable.)
+
+\subsection{Finite expansion, truncations, and cutting off new exceptional pairs}\label{subsec:r4-4}
+
+Call a slot list \emph{clean} if it has no $B$-pair among its slots (even between probes) and distinct labels outside $T$. Start with compatible clean actual roots and keep clean compatible enlargements at each step of~\eqref{eq:r4-ins}.
+
+\emph{Counting one transition.} With old slots fixed, a transition with $l$ new past positions and $h \ge 1$ probes has at most $O(q^{l + \sigma})$ time choices (including summing over $i$), where $\sigma = 1$ at a free step and $\sigma = 0$ at a forced step. Assign factor $q$ to each fresh past variable and $q^{\sigma/h}$ to each probe. Order groups and hits arbitrarily, retaining a hit whenever it introduces any still-uncounted new variable; integrating newly introduced letters in reverse order charges $p$ per retained $F$-hit and $b$ per retained $B$-hit. The first $F$-hit of a group introduces at most $r - 1$ fresh letters (including its probe) and costs at most $O^*(q^{-(1 - \sigma/h)})$; each subsequent introducing $F$-hit introduces at most $r - 2$ fresh letters and costs at most $O^*(q^{-1})$; an introducing $B$-hit costs at most $O^*(q^{-(r - 2 - 0.1)})$. Thus $h \ge 2$ costs at most $O^*(q^{-(h - \sigma)})$. For $h = 1$ at a free step, the only configuration of $F$-hits without an integer saving is when \emph{every hit uses the exact same $r - 1$ new letters}; by~\eqref{eq:r4-num}, there are at least two distinct old live slots $u, v$. Retaining the factor $1 - B(u, v)$ on one chosen such \emph{diagonal pair} bounds the hit integral by $C(u, v) \le p q^{-0.1}$, so this transition still costs $O^*(q^{-0.1})$.
+
+\emph{Truncations.} Take $H = 10r$ and depth $D = 100r$. Truncating geometric denominators at degree $H$ costs $O^*(q^{1 - H})$ per telescope; omitting equality witnesses costs $O^*(q/m)$. Truncate each inclusion-exclusion union at order $M = 2^{s + r + r(4H + 10) + 3}$ (where $s$ is the current slot count), so any $M$ distinct witnesses use more than $r(4H + 10)$ distinct free past positions; Bonferroni remainders have at least $4H$ extra introducing hits and cost $O^*(q^{-H})$. Coincidences involving a new letter lose at most $1/p$ against $1/m$, costing $O^*(1/(mp))$ in total. On clean transitions, each depth level costs at most $O^*(q^{-0.1})$, so the terminal unexpanded prefix at depth $D$ costs $O^*(q^{-10r})$.
+
+\emph{Cutting off new exceptional pairs.} Bound the first transition creating a $B$-pair involving a new slot on the compatible domain (using $M_i = O^*(1)$):
+\begin{itemize}[leftmargin=1.5em]
+\item Since every existing probe has time at least $i$ and every new actual past slot is strictly earlier than $i$, compatibility (requirement~2 of $Y_i$) forbids any $B$-pair between a new actual past slot and any old actual slot, old live probe, other new actual slot, or new probe. Thus the case of a new actual past slot forming a $B$-pair is empty on the compatible domain (and even without that observation, starting with a hit containing the new actual slot gives $O^*(b)$).
+\item For a new probe paired with an old slot, if its group has a hit with a new past letter, integrate that letter for $p$ and use $b$ on the probe, giving $O^*(b)$. If two new probes form the pair, either one retains a fresh past letter after processing the other group (giving $O^*(b)$), or reallocating the single free time factor puts $qb$ on the cut group and $O^*(q^{-1})$ on the partner group, again $O^*(b)$ (when $h \ge 3$ probes occur at the same step, each remaining group takes no time factor and costs at most $O^*(q^{-1})$). The same $O^*(b)$ bound holds with an old partner if a second group is present (with any further groups again taking no time factor and costing at most $O^*(q^{-1})$ each), and forced steps with a lone group cost $O(b)$. Note that every $O^*(b)$ cut already lies well below the full-edge threshold $q^{-r/2 - 0.01}$ for all $r \ge 4$ (at $r = 4$, $b = O^*(q^{-2.9})$ against $q^{-2}$), so only the lone-group $O^*(qb)$ term below needs the global-mean argument.
+\item The sole remaining case is one free group with no new past, costing $O^*(qb)$ uniformly. For $r \ge 5$, $qb = O^*(q^{-(r-2)+0.1}) = O^*(q^{-r/2 - 0.4})$, which already suffices on full edges. For $r = 4$, $qb = O^*(q^{-1.9})$. When $T = \varnothing$ at $r = 4$, the global mean over the $4$ distinct roots is $O^*(q b^2)$ for a first-transition cut (since~\eqref{eq:r4-num} forces at least two live slots, giving an extra $p$ or $b$), and $O^*(q^{-1} \cdot qb) = O^*(q^{-2.9})$ for a deeper cut (the first transition on actual roots has global mean $O^*(q^{-1})$, since $q^{r-1} \int C \le q^{r-1} p^2$). Thus~\eqref{eq:r4-L2} holds for $r = 4, T = \varnothing$ ($j = 0$ via supremum times mean, $j \ge 1$ via squared supremum). When $T \ne \varnothing$ at $r = 4$, the uniform $O^*(q^{-1.9})$ bound suffices in Subsection~\ref{subsec:r4-7}.
+\end{itemize}
+One telescope with crude prefix bounds also yields the coarse estimate, valid on every eligible clean actual assignment of at most $r$ roots (and preserved for inclusion divided by $\rho^s$):
+\begin{equation}\label{eq:r4-coarse}
+M_{N+1}(S) = 1 + O^*\Bigl(q^{-1} + \sum_{u < v} q^{r-1} C(u, v)\Bigr) = 1 + O^*(q^{-0.1}).
+\end{equation}
+
+Writing $\cT$ for the truncated clean linear operator on compatible clean slot lists, $M = \mathbf{1} + \cT M + E$ iterates to $M = \sum_{k=0}^{D-1} \cT^k \mathbf{1} + \cT^D M + \sum_{k=0}^{D-1} \cT^k E$, where each application of $\cT$ has absolute kernel mass $O^*(q^{-0.1})$.
+
+\subsection{Retained integrals and connected components}\label{subsec:r4-5}
+
+At each clean recursive call, impose the newly introduced compatibility tests as products of $1 - F$ and $1 - B$, retaining diagonal pair factors unexpanded on the clean domain before expanding the products by distributivity, and dropping distinctness indicators up to the coincidence cost already bounded. All surviving hits are $F$-hits (a $B$-hit cannot occur on a clean enlarged list). Each retained term is a signed scalar times an integral of a finite product of $F, B$ indicators and diagonal factors over integrated letters $Y$ (new actual slots and probes). Form the hypergraph of positive $F, B$ constraints (deleting duplicate edges); every diagonal factor lies within a single component because its endpoints share $r - 1$ letters of two hits, and every component contains at least one hit. The time multiplicity is bounded by $O_r(q^{|Y| - \lambda})$ with $\lambda = \sum_{\text{probes}} (1 - \sigma/h)$. Factoring across connected components puts $q^{|Y_c| - \lambda_c}$ on each component $c$ with a bounded scalar outside.
+
+\subsection{Connected integral estimate and why only pairs are exceptional}\label{subsec:r4-6}
+
+Consider a single connected component with $s$ original arguments, $y$ integrated letters, and loss $\lambda$, and let $f$ be its integral multiplied by $q^{y - \lambda}$ (with any fixed seed labels).
+
+\begin{remark}[Why only pairs can be exceptional for every $r \ge 4$]\label{rem:only-pairs}
+In any single free probe group ($h = 1, \sigma = 1$), the first hit introduces at most $r - 1$ new letters, contributing $q^{r-1} p = O(\log q)$. Any later hit introducing a new letter can introduce at most $r - 2$ new letters, saving a full power of $q$. Any hit using $k \ge 2$ old labels introduces at most $r - k$ new letters and costs $q^{r - k} p \approx q^{1 - k}$ with no host assumption beyond $\Delta_{r-1}(F) \le pm$. Thus a free probe fails to save a power of $q$ only if every hit uses the exact same $r - 1$ new letters and exactly one old label; by the cancellation in~\eqref{eq:r4-num}, there are at least two distinct old labels $u, v$, so the integral is bounded by the pair common link $C(u, v)$. Consequently, marking only pairs in $B$ suffices for every fixed $r \ge 4$, including all $r \ge 5$; bad triples or higher-order bad sets are never required.
+\end{remark}
+
+By reverse integration in generation order within the component, $\sup f = O^*(q^{-0.1})$. Next, fix any $j$ of the $s$ original arguments ($0 \le j \le s$, covering all $j$ up to $r - 1$ including $j = r - 2$). Whenever the component contains a seed label or $j \ge 1$,
+\begin{equation}\label{eq:r4-L1}
+q^{s - j} \int f \le O^*(q^{-\lambda}).
+\end{equation}
+To prove~\eqref{eq:r4-L1}, mark all fixed labels (seed and chosen arguments) and grow a spanning traversal along intersecting edges, retaining each edge that adds at least one new label. Integrating new labels in reverse order gains $p$ on each $F$-edge (which added at most $r - 1$ labels) and $b$ on each $B$-edge (which added at most $1$ label), so every retained edge costs $O^*(1)$ after the $q$-factors; connectivity reaches all labels.
+
+With no fixed labels (no seed and $j = 0$), starting from a single vertex yields $q^s \int f \le O^*(q^{1 - \lambda})$. This improves to $O^*(q^{-\lambda})$ whenever a $B$-edge is present (start with it) or the vertex-edge incidence graph of the distinct $F$-edges contains a cycle: for a $4$-cycle, two distinct edges share at least two vertices so the second adds at most $r - 2$ vertices; for a shortest cycle of length at least $6$, consecutive edges share one vertex and nonconsecutive edges are disjoint, so closing the cycle adds at most $r - 2$ vertices. Multiplying~\eqref{eq:r4-L1} (or its improved unrooted version) by $\sup f = O^*(q^{-0.1})$ establishes~\eqref{eq:r4-L2} in all these cases.
+
+It remains to analyze a seed-free component whose incidence graph is a tree, where the unrooted bound is $O^*(q^{1 - \lambda})$ and no diagonal pair can occur (its two hits share $r - 1 \ge 3$ vertices, forming a $4$-cycle).
+\begin{itemize}[leftmargin=1.5em]
+\item If $\lambda = 0$, every group is a single free numerator group, saving at least one power of $q$ (a lone hit has $\ge 2$ old labels, or $\ge 2$ hits share a probe). Two such groups give $\sup f = O^*(q^{-2})$, establishing~\eqref{eq:r4-L2}.
+\item If $\lambda > 0$, $\sup f = O^*(q^{-\lambda})$, so $\lambda > 1/2$ (hence $\lambda \ge 2/3$) gives $q^{1 - 2\lambda} \le q^{-1/3}$, establishing~\eqref{eq:r4-L2}. At $\lambda = 1/2$, the only borderline case has one group and one hit with $1$ old label and $r - 1$ new letters.
+\item At $\lambda = 0$ with a single group, the only borderline cases have either one hit with $2$ old labels and $r - 2$ new letters, or two hits each with $1$ old label meeting only at their common probe (a third hit or a hit with only the probe new saves an extra power since $r - 2 \ge 2$).
+\item Any additional distinct test edge meeting a borderline hit subtree touches it in one integrated vertex and has its remaining vertices as original arguments; holding the meeting vertex last and integrating private new letters on each hit (each has $r - 2 \ge 2$ private new letters) plus the test edge gains an extra factor $p$, establishing~\eqref{eq:r4-L2}.
+\end{itemize}
+Therefore the only remaining kernels are precisely the three tree forms
+\begin{equation}\label{eq:r4-trees}
+q^{r - 3/2} \int F(u, \mathbf{x}),
+\qquad
+q^{r - 2} \int F(u, v, \mathbf{x}),
+\qquad
+q^{2r - 3} \int F(u, \mathbf{x}, z) F(v, \mathbf{y}, z),
+\end{equation}
+where $|\mathbf{x}| = r - 1$ in the first integral, $|\mathbf{x}| = |\mathbf{y}| = r - 2$ in the last two, and $u \ne v$ in the third (otherwise a cycle forms). Replacing these three integrals by the constants $d, d, d^2$ leaves errors at most $q^{-3r} + O_r(1/m)$ for a single hit and $2p q^{-3r} + O_r(1/m)$ for two hits (evaluating private coordinates last by codegree regularity). Even after the displayed $q$-factors, these remainders satisfy~\eqref{eq:r4-L2}, while the removed scalars are $O^*(q^{-1/2}), O^*(q^{-1}), O^*(q^{-1})$ respectively. Hence every component satisfies~\eqref{eq:r4-decomp} (up to a small scalar).
+
+\begin{remark}[Where $r \ge 4$ enters Section~\ref{subsec:r4-6}]
+The component analysis uses $r \ge 4$ in exactly three places: $q^2 b = O^*(q^{-(r-3)+0.1}) \le 1$ in the unrooted $B$-edge bound, at least two private new letters ($r - 2 \ge 2$) per hit when peeling an extra test edge off a borderline tree, and a saving of $r - 2 \ge 2$ powers for a hit whose only new letter is the probe. At $r = 3$, all three fail, which is why triple systems require the separate treatment of Section~\ref{sec:exact-r3}.
+\end{remark}
+
+\subsection{Returning from the seeds}\label{subsec:r4-7}
+
+For a present edge $e$, write $e = J \cup I$ where $J$ is the exact set of nonisolated vertices of $B[e]$ (so $J$ is covered and $I$ has no $B$-edge to $e$). Condition on $J \subseteq T$; by~\eqref{eq:r4-seed}, this cancels $\rho^{|J|}$. Putting $D_0 = I \cap T$, the conditional contribution is $0$ if $I \setminus T$ is ineligible or incompatible with $T$, and otherwise
+\begin{equation}\label{eq:r4-branch}
+\rho^{-|D_0|} A_T(I \setminus T),
+\end{equation}
+where $A_T$ is inclusion by the new draws divided by the matching power of $\rho$ ($A_T(\varnothing) = 1$).
+
+First consider $D_0 = \varnothing$. Average over all $T \supseteq J$ the clean expansion of $A_T(I)$ (extending nonconstant components by zero when a used original argument hits $T$, and using the scalar-plus-remainder split in~\eqref{eq:r4-trees}). Symmetrizing over orderings of $I$ ensures that unused arguments impose no norm cost, so all deviations satisfy~\eqref{eq:r4-decomp}. Next, impose compatibility between $T \setminus J$ and $I$ by multiplying by the factors $1 - F$ (edges meeting both $T \setminus J$ and $I$) and $1 - B$ (pairs between them) and expanding. Each added $F$-kernel on $k$ arguments from $I$ ($1 \le k \le r - 1$, other labels fixed in $T$) has weighted squared integral in~\eqref{eq:r4-L2} at most $q^{k - j} p$ when $j < k$ arguments are fixed and at most $1$ when $j = k$; each $B$-kernel has at most $q b$ (for $j = 0$) and $1$ (for $j = 1$). Hence the moment bound of Subsection~\ref{subsec:r4-2} bounds each factor's Euclidean norm on $K$ by $q^\xi$ with negligible exceptions simultaneously over all fixed seeds $T$. Since there are at most $2^{2r} + r^2$ factors, $(2^{2r} + r^2)\xi < 0.1$, and every nonconstant product occurs only for $T \supsetneq J$ (which has conditional probability $O_r(q^2 b)$ by~\eqref{eq:r4-seed}), the triangle inequality and multiplication rule establish~\eqref{eq:r4-decomp} for the compatibility adjustment.
+
+The event $I \cap T \ne \varnothing$ in the extended formula costs $O_r(\rho)$. The cut residual for $r = 4, T \ne \varnothing$ is $O^*(q^{-1.9})$, which suffices if $J \ne \varnothing$ (since at most $O_r(q^{r-2})$ edges of $K$ contain a $B$-edge) and gains $O_r(q^2 b)$ if $J = \varnothing$.
+
+Finally, bound the branches $D_0 = D \ne \varnothing$ in~\eqref{eq:r4-branch}. For any nonempty $D \subseteq I$, every vertex of $D$ must have a $B$-neighbor outside $J \cup D$, so
+\[
+w(J, D) := \rho^{-|D|} \Prb(D \subseteq T \mid J \subseteq T) \le O_r(qb).
+\]
+For $r \ge 5$, or for $r = 4$ with $J \ne \varnothing$, this uniform bound suffices directly. For $r = 4, J = \varnothing$: separate the singleton term $w(\varnothing, \{x\})$ (whose norm on $K$ is small by its supremum $O_r(qb)$); all remaining errors for $|D| = 1$ (avoiding $T$, incompatibility, and the $O^*(q^{-1})$ mean deviation in~\eqref{eq:r4-coarse}) and all branches with $k = |D| \ge 2$ (where $|T| \ge k + 1$ has probability $O_r(q^2 b)$ and assigning $k$ specified positions to $T$ costs $\rho^{-k} O_r(m^{-k})$, giving $O_r(q^{2-k} b) \le O_r(b)$) have supremum $O^*(qb)$ and global mean $O^*(b)$, hence satisfy~\eqref{eq:r4-L2}. This establishes~\eqref{eq:r4-decomp} for $a - 1$, and $a(e) = 1 + O^*(q^{-0.1})$ uniformly.
+
+\subsection{Exact correction and degree-\texorpdfstring{$r$}{r} hypercontractivity}\label{subsec:r4-8}
+
+Put $A = a - 1$. Expanding
+\[
+\frac{d_e}{a(e)} - 1 = \sum_{i=1}^{20r} (-A(e))^i + \frac{(-A(e))^{20r+1}}{1 + A(e)} + \frac{d_e - 1}{a(e)},
+\]
+the last two terms are uniformly $O(q^{-r/2 - 0.01})$ and fit on full edges, while the multiplication rule proves~\eqref{eq:r4-decomp} for the finite polynomial, giving coefficients $h_S$. Discard the negligible exceptional event, recompute $a(e)$ using the retained unnormalized mass (adjusting only full-edge coefficients by a negligible amount), and set $c = 1 + h_\varnothing = 1 + o(1)$.
+
+On each retained $K$ ($k = |K| \ge 5q$), take independent fair signs $s_v \in \{-1, +1\}$ and set $R = \{v \in K : s_v = 1\}$. For any mean-zero degree-$\le r$ multilinear polynomial $P$ with $\|P\|_2 = 1$, induction on $\|U + s V\|_4^2 \le \|U\|_4^2 + 3 \|V\|_4^2$ gives $\|P\|_4 \le 3^{r/2}$, H\"older's inequality gives $\|P\|_1 \ge \|P\|_2^3 / \|P\|_4^2 \ge 3^{-r}$, and $\E[P_+] \ge 1/(2 \cdot 3^r)$. Subtracting the Cauchy--Schwarz contribution $\sqrt{2^{-k} \sum_{i=0}^{q-1} \binom{k}{i}}$ of $\{|R| < q\}$ leaves a certified Euclidean sign-moment ball of radius $1/(3 \cdot 3^r)$ for large $q$. Choosing a sign distribution on $K$ supported on $|R| \ge q$ with nonempty moments $h_S / c$ ($1 \le |S| \le r$) gives $\Prb(e \subseteq R \mid K) = 2^{-r} d_e / (c a(e))$ for every $e \subseteq K$. Scaling the retained mixture by $2^r c / \rho^r$ and replacing each $R$ by the uniform distribution on $\binom{R}{q}$ scaled by $\binom{|R|}{r}/\binom{q}{r}$ yields nonnegative $q$-clique weights realizing exact mass $d_e$ on every present $r$-edge.
+
+\subsection{Regularization via marginal lifts and arbitrary hosts}\label{subsec:r4-9}
+
+Put $k = r - 1$ and $C_r = 3^r$. For any symmetric $k$-array $E$ (zero on repetitions), let $E_j$ be its marginal on $j$ specified arguments (averaging the remaining $k - j$ independently), and define the lift
+\[
+(\cL E)(x_1, \dots, x_r) = \sum_{j=0}^k (-1)^{k - j} \sum_{|S| = j} E_j(x_S).
+\]
+Then $\|\cL E\|_\infty \le C_r \|E\|_\infty$, and averaging the last coordinate gives $E$ identically by cancellation of adjacent levels. On $m = q^{12r}$ vertices with missing codegrees at most $mp/(100 C_r)$ and normalized codegree array $D$, start with trial deletion probabilities $d - \cL D \in [0.49 p, 0.51 p]$ on present edges. Restricting to present edges leaves expected missing codegree residual $E$ of order $O_r(p^2 + p/m)$. Adding $\cL E$ to the deletion probabilities on present edges contracts $\|E\|_\infty$ by at most $C_r(p/(100 C_r) + k/m) < 1/50$; repeating $4r$ times before sampling keeps probabilities in $[0, p]$ and reduces the residual to $o(q^{-3r})$. Deleting independently and conditioning on accuracy $q^{-3r}$ at every distinct $k$-tuple fails with negligible probability by~\eqref{eq:martingale-tail}. Every originally present edge survives with probability $s_e \ge 1 - 2p$; realizing demands $d'_e / s_e$ for $|d'_e - 1| \le q^{-r}$ (within the tolerance $q^{-0.70 r}$ since $r - 1 > 0.70 r$ for $r \ge 4$) and averaging realizes $d'_e$.
+
+Finally, for $n \ge m$ with $\Delta_{r-1}(F) \le c_r n \log(q)/q^{r-1}$ and $c_r = \gamma/(10^4 C_r)$, draw a uniform $m$-subset conditioned on induced missing codegrees at most $mp/(100 C_r)$. Conditional on including any target $r$-edge, a violation at a given $k$-tuple requires at least $l = \lfloor mp/(100 C_r)\rfloor - r$ other positions to hit its missing neighborhood, costing at most $m^{r-1} \binom{m}{l} (p/(9000 C_r))^l$, which is negligible. Thus every present edge enters the conditioned sample with probability $s'_e = \tau(1 + \text{negligible})$, where $\tau = (m)_r/(n)_r$. Realizing demands $\tau/s'_e$ on the sample, averaging, and dividing by $\tau$ produces a fractional $K_q^{(r)}$-decomposition of $G$, completing the proof of Theorem~\ref{thm:main}. \hfill$\square$
+
+\section{Explicit Certified Blow-Up Dual Lower Bounds}\label{sec:explicit}
+
+We now prove Theorem~\ref{thm:explicit}. All nine witnesses follow a single finite Farkas duality framework on balanced blow-ups, with $q = 5, \dots, 12$ amplified by adjoining isolated label classes.
+
+\subsection{Blow-up Farkas duality and disjoint-union amplification}
+
+Let $B$ be a symmetric family of forbidden triples (allowing repeated labels) on a base label set $[m] = \{0, \dots, m - 1\}$, containing every monochromatic triple $(i, i, i)$ ($0 \le i < m$). For any integer $s \ge 2$, form the balanced $s$-blow-up $3$-graph $H_s$ on $N = ms$ vertices partitioned into parts $V_0, \dots, V_{m-1}$ of size $s$, where a triple of distinct vertices with sorted label multiset $(a, b, c)$ ($a \le b \le c$) is an edge of $H_s$ iff $(a, b, c) \notin B$. Let $D = \max_{0 \le a \le b < m} |\{c \in [m] : (a, b, c) \in B\}|$ (counting permutations of $B$). Then every pair of distinct vertices in $H_s$ has at most $Ds$ missing completions, so $\delta_2(H_s) \ge (1 - D/m)N - 2$.
+
+\begin{lemma}[Hypergraph Farkas dual certificate]\label{lem:farkas}
+Suppose $y : E(H_s) \to \Z$ satisfies $\sum_{e \in \binom{Q}{3}} y(e) \ge 0$ for every $q$-clique $Q \in \mathcal{K}_q(H_s)$ while $\sum_{e \in E(H_s)} y(e) < 0$. Then $H_s$ admits no fractional $K_q^{(3)}$-decomposition.
+\end{lemma}
+
+\begin{proof}
+If $w : \mathcal{K}_q(H_s) \to \R_{\ge 0}$ were a fractional $K_q^{(3)}$-decomposition, double counting would give
+\[
+0 > \sum_{e \in E(H_s)} y(e)
+= \sum_{e \in E(H_s)} \Bigl(\sum_{Q \ni e} w_Q\Bigr) y(e)
+= \sum_{Q \in \mathcal{K}_q(H_s)} w_Q \sum_{e \in \binom{Q}{3}} y(e) \ge 0,
+\]
+a contradiction.
+\end{proof}
+
+When $y$ depends only on the sorted label multiset $(a, b, c)$ of an edge, each allowed distinct-label triple ($a < b < c$) occurs $s^3$ times in $H_s$, and each allowed repeated-label triple ($a = b < c$ or $a < b = c$) occurs $\binom{s}{2} s = s^2(s - 1)/2$ times. Multiplying the total weight by $6$ yields the exact polynomial
+\begin{equation}\label{eq:poly-s}
+6 \sum_{e \in E(H_s)} y(e) = s^2\bigl(s \cdot \mathrm{slope}_{\mathrm{ord}} + \mathrm{intercept}_{\mathrm{ord}}\bigr),
+\end{equation}
+where $\mathrm{slope}_{\mathrm{ord}} = \sum_{a < b < c} 6 y(a,b,c) + \sum_{\text{rep}} 3 y(a,b,c)$ and $\mathrm{intercept}_{\mathrm{ord}} = -\sum_{\text{rep}} 3 y(a,b,c)$ (summing over allowed sorted triples). If $\mathrm{slope}_{\mathrm{ord}} < 0$ and $2 \cdot \mathrm{slope}_{\mathrm{ord}} + \mathrm{intercept}_{\mathrm{ord}} < 0$, then~\eqref{eq:poly-s} is strictly negative for \emph{every} $s \ge 2$. Since monochromatic triples are forbidden, a $q$-clique $Q$ of $H_s$ takes at most $2$ vertices from each part $V_i$, so its clique-column weight depends only on its label multiset (multiplicity at most $2$ per label).
+
+For $q = 5, \dots, 12$, we apply \emph{Disjoint-Union Extra-Vertex Blow-Up Amplification}. Start with a simple $3$-graph $B_0$ on $m_0$ labels having maximum pair codegree $D \ge 1$ and verified independence number $\alpha(B_0) \le \alpha_0$. Adjoin $t \ge 1$ isolated labels $W$ ($m = m_0 + t$) carrying no edges of $B_0$; the maximum pair codegree (including monochromatic triples) remains $D$. Partition all allowed unordered triples of $H_s$ into $8$ classes according to how many vertices lie in $B_0$ ($3, 2, 1, 0$) and whether a label repeats:
+\[
+(\texttt{in\_dist},\ \texttt{in\_rep},\ \texttt{cross21},\ \texttt{cross21r},\ \texttt{cross12},\ \texttt{cross12r},\ \texttt{ext\_dist},\ \texttt{ext\_rep}).
+\]
+Assign an integer dual weight $y_8 = (y_0, \dots, y_7) \in \Z^8$ constant on each class. Any allowed $q$-clique $Q$ of $H_s$ has $k_{\mathrm{in}}$ vertices in $B_0$ (with $r_{2,\mathrm{in}}$ repeated labels, hence $k_{\mathrm{in}} - r_{2,\mathrm{in}} \le \min(m_0, \alpha_0)$ distinct labels forming an independent set of $B_0$) and $k_{\mathrm{ext}} = q - k_{\mathrm{in}}$ vertices in $W$ (with $r_{2,\mathrm{ext}}$ repeated labels, hence $k_{\mathrm{ext}} - r_{2,\mathrm{ext}} \le t$). The 8-tuple of triple counts of $Q$ is determined completely by $(k_{\mathrm{in}}, r_{2,\mathrm{in}}, r_{2,\mathrm{ext}})$:
+\begin{align*}
+c_1 &= \ind_{\{k_{\mathrm{in}} \ge 3\}} r_{2,\mathrm{in}}(k_{\mathrm{in}} - 2), &
+c_0 &= \ind_{\{k_{\mathrm{in}} \ge 3\}} \Bigl(\binom{k_{\mathrm{in}}}{3} - c_1\Bigr), \\
+c_2 &= \Bigl(\binom{k_{\mathrm{in}}}{2} - r_{2,\mathrm{in}}\Bigr) k_{\mathrm{ext}}, &
+c_3 &= r_{2,\mathrm{in}} k_{\mathrm{ext}}, \\
+c_4 &= k_{\mathrm{in}} \Bigl(\binom{k_{\mathrm{ext}}}{2} - r_{2,\mathrm{ext}}\Bigr), &
+c_5 &= k_{\mathrm{in}} r_{2,\mathrm{ext}}, \\
+c_7 &= \ind_{\{k_{\mathrm{ext}} \ge 3\}} r_{2,\mathrm{ext}}(k_{\mathrm{ext}} - 2), &
+c_6 &= \ind_{\{k_{\mathrm{ext}} \ge 3\}} \Bigl(\binom{k_{\mathrm{ext}}}{3} - c_7\Bigr),
+\end{align*}
+which sum to $\binom{q}{3}$ by Vandermonde's identity. In addition,~\eqref{eq:poly-s} holds with
+\begin{align*}
+\mathrm{slope}_{\mathrm{ord}} &= 6\Bigl(\binom{m_0}{3} - |B_0|\Bigr) y_0 + 3 m_0(m_0 - 1) y_1 + 6\binom{m_0}{2} t y_2 + 3 m_0 t y_3 \\
+&\quad + 6 m_0 \binom{t}{2} y_4 + 3 m_0 t y_5 + 6\binom{t}{3} y_6 + 3 t(t - 1) y_7, \\
+\mathrm{intercept}_{\mathrm{ord}} &= -\bigl(3 m_0(m_0 - 1) y_1 + 3 m_0 t y_3 + 3 m_0 t y_5 + 3 t(t - 1) y_7\bigr).
+\end{align*}
+
+\subsection{The nine certified \texorpdfstring{$r = 3$}{r = 3} witnesses (\texorpdfstring{$4 \le q \le 12$}{4 <= q <= 12})}
+
+Table~\ref{tab:explicit} records all nine witnesses. For $q = 4$, our full 91-row integer dual on a labelled mixed base ($m = 8, D = 2$, 29 forbidden multiset triples, 127 allowed $4$-cliques) recovers the $3/4$ lower bound (which also follows from a link lift of Graham's 1970 triangle obstruction~\cite{NashWilliams1970,DHLP2025}) with 100\% allowed-edge coverage across all $s \ge 2$. For $q = 5, \dots, 12$, we establish explicit rational lower bounds ($6/7$ through $24/25$, the strongest explicit values we found as of December~2026) using four base $3$-graphs $B_0$:
+\begin{itemize}[leftmargin=1.5em]
+\item $PG(2, 3)$ on $m_0 = 13$ vertices ($52$ triples, $D = 2$, $\alpha_0 = 4$);
+\item $AG(2, 3) = STS(9)$ on $m_0 = 9$ vertices ($12$ triples, $D = 1$, $\alpha_0 = 4$);
+\item $STS(15)_{\alpha = 6}$ on $m_0 = 15$ vertices ($35$ triples, $D = 1$, $\alpha_0 = 6$);
+\item $STS(21)_{\alpha = 8}$ on $m_0 = 21$ vertices ($70$ triples, $D = 1$, $\alpha_0 = 8$).
+\end{itemize}
+Complete triple lists and dual vectors are stored in \texttt{data/record\_witnesses\_q4\_to\_q12.json}. For each witness, exact arbitrary-precision verification confirms: (i) the exact maximum pair codegree $D$; (ii) exhaustive bitmask proof that $B_0$ has no independent set of size $\alpha_0 + 1$; (iii) every allowed triple type in $H_s$ ($s \ge 2$) belongs to at least one allowed $q$-clique; (iv) $\min c \cdot y = 0 \ge 0$ across all valid profiles (and across every individual allowed $q$-clique multiset for $q = 4, 5, 6, 7$: $127$, $3042$, $2511$, and $14566$ cliques respectively); and (v) $\mathrm{slope}_{\mathrm{ord}} < 0$ and $2 \cdot \mathrm{slope}_{\mathrm{ord}} + \mathrm{intercept}_{\mathrm{ord}} < 0$. By Lemma~\ref{lem:farkas}, $H_s$ has no fractional $K_q^{(3)}$-decomposition for any $s \ge 2$, proving Theorem~\ref{thm:explicit}. \hfill$\square$
+
+\begin{table}[ht]
+\centering
+\caption{Certified exact blow-up dual lower bounds for $\delta_2^*(K_q^{(3)})$ ($4 \le q \le 12$). Every witness holds for all balanced part sizes $s \ge 2$ with 100\% allowed-edge coverage and $\min(c \cdot y) = 0$.}\label{tab:explicit}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rllrrrl@{}}
+\toprule
+$q$ & Construction $(m, D)$ & Bound & $\frac{q^2 D}{m \log q}$ & $\mathrm{slope}_{\mathrm{ord}}$ & $\mathrm{intercept}_{\mathrm{ord}}$ & Exact 8-class dual $y_8$ \\
+\midrule
+4 & Labelled mixed $(8, 2)$ & $3/4$ & $2.885$ & $-45978$ & $-86052$ & full 91-row dual (127 cliques) \\
+5 & $PG(2,3) \sqcup E_1$ $(14, 2)$ & $6/7$ & $2.219$ & $-429$ & $-2847$ & $(-3,7,2,-18,0,7,0,0)$ \\
+6 & $AG(2,3) \sqcup E_2$ $(11, 1)$ & $10/11$ & $1.827$ & $-36$ & $-450$ & $(-2,3,1,-4,-1,-1,0,12)$ \\
+7 & $AG(2,3) \sqcup E_4$ $(13, 1)$ & $12/13$ & $1.937$ & $-72$ & $-18360$ & $(-90,120,29,-76,-20,-20,78,78)$ \\
+8 & $STS(15)_{\alpha=6} \sqcup E_1$ $(16, 1)$ & $15/16$ & $1.924$ & $-90$ & $-5580$ & $(-3,11,3,-25,0,-5,0,0)$ \\
+9 & $STS(15)_{\alpha=6} \sqcup E_3$ $(18, 1)$ & $17/18$ & $2.048$ & $-591$ & $-12213$ & $(-10,30,7,-51,-4,-4,41,41)$ \\
+10 & $STS(15)_{\alpha=6} \sqcup E_5$ $(20, 1)$ & $19/20$ & $2.171$ & $-1065$ & $-30585$ & $(-24,66,9,-51,0,0,8,8)$ \\
+11 & $STS(21)_{\alpha=8} \sqcup E_2$ $(23, 1)$ & $22/23$ & $2.194$ & $-347382$ & $-11858994$ & $(-2520,12880,2880,-33705,-3276,-3276,0,48300)$ \\
+12 & $STS(21)_{\alpha=8} \sqcup E_4$ $(25, 1)$ & $24/25$ & $2.318$ & $-53136$ & $-998748$ & $(-270,1215,227,-2083,-255,-255,1584,1584)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Five certified \texorpdfstring{$r = 4$}{r = 4} witnesses (\texorpdfstring{$5 \le q \le 9$}{5 <= q <= 9})}\label{subsec:explicit-r4}
+
+The same blow-up Farkas duality framework extends to $4$-uniform hypergraphs via \emph{Rule~B} disjoint-union amplification. Given a simple $4$-graph $B_0$ on $m_0$ labels with maximum triple codegree $D \ge 1$ and independence number $\alpha(B_0) = \alpha_0$, adjoin $t$ isolated labels $E_t$ ($m = m_0 + t$) and form the balanced $s$-blow-up $H_s$ ($N = ms$, $s \ge 3$) forbidding all monochromatic $(4)$ edges, all balanced $(2,2)$ edges (two vertices in one part, two in another), and all $(1,1,1,1)$ edges whose $4$ distinct labels belong to $B_0$. Forbidding $(2,2)$ incurs no extra triple-codegree penalty for any $D \ge 1$: a $(3)$ triple misses $s - 3 \le Ds$ completions; a $(2,1)$ triple misses $s - 1 \le Ds$ completions (only $(2,2)$ is forbidden, while $(3,1)$ and $(2,1,1)$ remain allowed); and a $(1,1,1)$ triple misses at most $Ds$ completions in $B_0$. Thus $\delta_3(H_s) \ge (1 - D/m)N - 3$ unconditionally. Simultaneously, forbidding $(2,2)$ forces every allowed $q$-clique of $H_s$ to repeat at most one label class (with multiplicity $2$ or $3$), so every allowed $q$-clique spans at least $q - 2$ distinct parts.
+
+Partitioning the allowed $4$-edges of $H_s$ into $15$ label-shape classes (five $(1,1,1,1)$ classes, six $(2,1,1)$ classes, and four $(3,1)$ classes) and assigning an integer dual vector $y_{15} \in \Z^{15}$ gives the exact ordered target polynomial
+\[
+24 \sum_{e \in E(H_s)} y(e) = s^2\bigl(A_{\mathrm{ord}} s^2 + B_{\mathrm{ord}} s + C_{\mathrm{ord}}\bigr).
+\]
+Whenever $c \cdot y_{15} \ge 0$ for every valid Rule-B $q$-clique profile, $A_{\mathrm{ord}} < 0$, $9 A_{\mathrm{ord}} + 3 B_{\mathrm{ord}} + C_{\mathrm{ord}} < 0$, and $6 A_{\mathrm{ord}} + B_{\mathrm{ord}} \le 0$, the hypergraph Farkas lemma rules out a fractional $K_q^{(4)}$-decomposition for every finite part size $s \ge 3$.
+
+\begin{proposition}[Explicit certified lower bounds for $r = 4$, $5 \le q \le 9$]\label{prop:explicit-r4}
+For $q = 5, 6, 7, 8, 9$, the $4$-uniform fractional clique decomposition threshold satisfies
+\[
+\delta_3^*(K_5^{(4)}) \ge \frac{9}{10}, \quad
+\delta_3^*(K_6^{(4)}) \ge \frac{13}{14}, \quad
+\delta_3^*(K_7^{(4)}) \ge \frac{23}{24}, \quad
+\delta_3^*(K_8^{(4)}) \ge \frac{37}{38}, \quad
+\delta_3^*(K_9^{(4)}) \ge \frac{45}{46}.
+\]
+In each case, the Rule-B blow-up family $\{H_s\}_{s \ge 3}$ on $N = ms$ vertices has 100\% allowed-$4$-edge coverage by allowed $q$-cliques, satisfies $\delta_3(H_s) \ge (1 - 1/m)N - 3$, and admits no fractional $K_q^{(4)}$-decomposition for any $s \ge 3$.
+\end{proposition}
+
+Table~\ref{tab:explicit-r4} summarizes the five $D = 1$ witnesses: $AG(3,2) = SQS(8)$ ($\alpha = 4$), a maximum packing $A(12, 4, 4) = 51$ ($\alpha = 5$), the $PSL(2, 19)$ equianharmonic $SQS(20)$ ($\alpha = 6$), and $AG(5, 2) = SQS(32)$ ($\alpha = 7$). Complete $4$-edge lists and $15$-type integer dual vectors $y_{15}$ are stored in \texttt{data/record\_r4\_witnesses.json} and independently certified in three ways: exact arbitrary-precision C++/GMP and pure-Python verifiers (including concrete $H_3$ vertex-level codegree and edge-sum checks and exhaustive clique-by-clique checks for $q = 5, 6$: $1312$ and $12472$ cliques respectively) and the Lean~4.37.0 kernel module \texttt{Certified\allowbreak Witnesses\allowbreak R4.lean}, which verifies the 15-type Vandermonde identity, the ordered quartic target polynomial, exact $D = 1$ triple codegree for all four base $4$-graphs ($SQS(8)$, $\mathrm{MaxPack}(12)$, $SQS(20)$, $SQS(32)$), profile nonnegativity, exact rational densities, and strict negativity for all $s \ge 3$ with zero \texttt{sorry} and zero \texttt{native\_decide}.
+
+\begin{table}[ht]
+\centering
+\caption{Certified Rule-B blow-up dual lower bounds for $\delta_3^*(K_q^{(4)})$ ($5 \le q \le 9$, all $D = 1$). Every witness holds for all balanced part sizes $s \ge 3$ with 100\% allowed-$4$-edge coverage and $\min(c \cdot y_{15}) = 0$.}\label{tab:explicit-r4}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rlllrrl@{}}
+\toprule
+$q$ & Construction $(m = m_0 + t)$ & $|B_0|,\ \alpha_0$ & Bound & $\frac{q^3}{m \log q}$ & Profiles & Ordered polynomial $(A_{\mathrm{ord}}, B_{\mathrm{ord}}, C_{\mathrm{ord}})$ \\
+\midrule
+5 & $AG(3,2) = SQS(8) \sqcup E_2$ ($10$) & $14,\ 4$ & $9/10$ & $7.767$ & $12$ & $(-2208,\,-6240,\,-960)$ \\
+6 & $\mathrm{MaxPack}(12)_{\alpha=5} \sqcup E_2$ ($14$) & $51,\ 5$ & $13/14$ & $8.609$ & $12$ & $(-1328,\,-8832,\,-2176)$ \\
+7 & $PSL(2,19)\,SQS(20)_{\alpha=6} \sqcup E_4$ ($24$) & $285,\ 6$ & $23/24$ & $7.343$ & $22$ & $(-176112,\,-2288736,\,44160)$ \\
+8 & $AG(5,2) = SQS(32)_{\alpha=7} \sqcup E_6$ ($38$) & $1240,\ 7$ & $37/38$ & $6.480$ & $31$ & $(-8571808,\,-80618136,\,10515184)$ \\
+9 & $AG(5,2) = SQS(32)_{\alpha=7} \sqcup E_{14}$ ($46$) & $1240,\ 7$ & $45/46$ & $7.218$ & $37$ & $(-284160,\,-2979072,\,-53760)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Computational verification and finite stress illustrations}\label{subsec:comp}
+
+Four independent verification artifacts accompany this manuscript:
+\begin{enumerate}[leftmargin=1.5em]
+\item \texttt{scripts/diagrams\_v2.py} checks 1,826 local records for Section~\ref{sec:exact-r3} (comprising 1,167 weak time-order records, 557 integral peeling certificates, and 102 comparison and algebraic diagnostics, with exact rational arithmetic and bit-for-bit SHA-256 receipt). Its routine \texttt{completeness()} tests a curated label pool rather than giving an independent formal proof of exhaustiveness; exhaustiveness follows from the time-order argument in Subsection~\ref{subsec:r3-D}.
+\item \texttt{scripts/verify\_r4.py} (Python~3.10+) checks exponent margins for $4 \le r \le 100$, 2,048 witness masks, 300,876 connected quartic patterns (3,768,996 rooted rank checks), all 1,024 bad graphs on 5 vertices (4,096 covered-seed branch identities), marginal lifts for $3 \le r \le 6$, Boolean fourth-moment inequalities, and exact small-host prefix recursions.
+\item The pure-Python verifiers \texttt{scripts/verify\_witnesses\_exact.py} ($r = 3$, $4 \le q \le 12$, runtime $< 0.1$\,s) and \texttt{scripts/verify\_r4\_witnesses\_exact.py} ($r = 4$, $5 \le q \le 9$, runtime $< 0.2$\,s), together with their standalone C++/GMP counterparts \texttt{scripts/verify\_witnesses\_gmp.cpp} and \texttt{scripts/verify\_r4\_witnesses\_gmp.cpp}, independently certify Theorem~\ref{thm:explicit} and Proposition~\ref{prop:explicit-r4} in exact arbitrary-precision integer arithmetic, including exhaustive clique-by-clique checks for $r = 3$ ($4 \le q \le 7$) and $r = 4$ ($q = 5, 6$).
+\item The Lean~4.37.0 package in \texttt{lean/} (Mathlib~v4.37.0, \texttt{FractionalCliqueThreshold}; 6 \texttt{.lean} files, 2,402 lines, 96 audited declarations in \texttt{Audit.lean}) formally verifies Lemma~\ref{lem:farkas}, \eqref{eq:poly-s}, and all 14 blow-up duals: nine $r = 3$ witnesses ($4 \le q \le 12$, $s \ge 2$) in \texttt{CertifiedWitnesses.lean} and five $r = 4$ Rule-B witnesses ($5 \le q \le 9$, $s \ge 3$) plus exact $D = 1$ triple codegree for all four base $4$-graphs in \texttt{CertifiedWitnessesR4.lean}, as well as \eqref{eq:r3-recip}, the correction mass and resampling identities, hypercontractivity, and the H\"older bound $1/(2 \cdot 3^r)$. Every audited declaration passes the kernel with standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), zero \texttt{sorry}, zero \texttt{native\_decide}, and zero warnings.
+\end{enumerate}
+
+\begin{remark}[Finite Monte Carlo stress illustrations]
+Separately from the proofs above, we ran $1.2525 \times 10^8$ OpenMP Monte Carlo trajectories of the Section~\ref{sec:exact-r3} sampler on three finite adversarial host families: projective planes $PG(2, 37)$ and $PG(2, 67)$ ($3.75 \times 10^6$ zero-stop paths), twin-class hosts testing the good-domain restriction $y \in G_0$ ($1.005 \times 10^8$ paths across $k \in \{17, 23, 31\}$), and thinned-diagonal hosts testing the $S(u)$ cross-term ($2.1 \times 10^7$ paths across $k \in \{17, 23\}$). On $PG(2, 67)$ at $N = 16$, the measured loss ($0.000211 \pm 0.000010$) matches the $C^*$ prediction ($0.000202$), whereas omitting $(1 - F_u(a, y))$ overpredicts by a factor of $56.7$. On the twin-class hosts, restricting $l(u)$ to $y \in G_0$ eliminates the bad-class leak (reducing error by $13.8\times$ to $21.4\times$), and on the thinned-diagonal hosts the cross-term tracks $\frac{1}{32}\binom{t}{5} S(u)$ closely. These finite runs are illustrations of the mechanisms at small parameters and are not evidence for the asymptotic theorems.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{BKLMO2017}
+B.~Barber, D.~K\"uhn, A.~Lo, R.~Montgomery, and D.~Osthus,
+\emph{Fractional clique decompositions of dense graphs and hypergraphs},
+J. Combin. Theory Ser. B \textbf{127} (2017), 148--186.
+
+\bibitem{DHLP2025}
+M.~Delcourt, C.~Henderson, T.~Lesgourgues, and L.~Postle,
+\emph{Beyond Nash-Williams: counterexamples to clique decomposition thresholds for all cliques larger than triangles},
+preprint, arXiv:2508.20819v2 (2025).
+
+\bibitem{DLP2025}
+M.~Delcourt, T.~Lesgourgues, and L.~Postle,
+\emph{Fractional clique decompositions of dense hypergraphs},
+preprint, arXiv:2510.07225 (2025).
+
+\bibitem{Dukes2012}
+P.~J. Dukes,
+\emph{Rational decomposition of dense hypergraphs and some related eigenvalue estimates},
+Linear Algebra Appl. \textbf{436} (2012), 3736--3746.
+
+\bibitem{GKLO2023}
+S.~Glock, D.~K\"uhn, A.~Lo, and D.~Osthus,
+\emph{The existence of designs via iterative absorption: hypergraph $F$-designs for arbitrary $F$},
+Mem. Amer. Math. Soc. \textbf{284} (2023), no.~1406.
+
+\bibitem{GKO2020}
+S.~Glock, D.~K\"uhn, and D.~Osthus,
+\emph{Extremal aspects of graph and hypergraph decomposition problems},
+in \emph{Surveys in Combinatorics 2021}, arXiv:2008.00926v3 (2020).
+
+\bibitem{HP2025}
+C.~Henderson and L.~Postle,
+\emph{On the hypergraph Nash-Williams' conjecture},
+preprint, arXiv:2512.04071 (2025).
+
+\bibitem{Kahn1996}
+J.~Kahn,
+\emph{Asymptotics of the chromatic index for multigraphs},
+J. Combin. Theory Ser. A \textbf{73} (1996), 1--59.
+
+\bibitem{Keevash2014}
+P.~Keevash,
+\emph{The existence of designs},
+preprint, arXiv:1401.3665 (2014).
+
+\bibitem{KMV2014}
+A.~Kostochka, D.~Mubayi, and J.~Verstra\"ete,
+\emph{On independent sets in hypergraphs},
+Random Structures Algorithms \textbf{44} (2014), 224--239.
+
+\bibitem{Kurz2026Exp}
+J.~Kurz,
+\emph{Fractional clique decompositions of dense hypergraphs at the optimal exponent},
+Zenodo:25760524 / Hexagon:2612.11358v1 (December~29, 2026).
+
+\bibitem{LZ2018}
+A.~Lo and Y.~Zhao,
+\emph{Codegree Tur\'an density of complete $r$-uniform hypergraphs},
+SIAM J. Discrete Math. \textbf{32} (2018), 1154--1158.
+
+\bibitem{Montgomery2019}
+R.~Montgomery,
+\emph{Fractional clique decompositions of dense graphs},
+Random Structures Algorithms \textbf{54} (2019), 779--796.
+
+\bibitem{NashWilliams1970}
+C.~St.~J.~A. Nash-Williams,
+\emph{An unsolved problem concerning decomposition of graphs into triangles} (with an addendum by R.~L. Graham),
+in \emph{Combinatorial Theory and Its Applications III}, Balatonf\"ured, 1969, North-Holland, 1970, pp.~1179--1183.
+
+\bibitem{RSST2007}
+V.~R\"odl, M.~Schacht, M.~H. Siggers, and N.~Tokushige,
+\emph{Integer and fractional packings of hypergraphs},
+J. Combin. Theory Ser. B \textbf{97} (2007), 245--268.
+
+\bibitem{Yuster2005}
+R.~Yuster,
+\emph{Asymptotically optimal $K_k$-packings of dense graphs via fractional $K_k$-decompositions},
+J. Combin. Theory Ser. B \textbf{95} (2005), 14--21.
+
+\end{thebibliography}
+
+\end{document}

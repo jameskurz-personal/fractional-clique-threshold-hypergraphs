@@ -1,0 +1,27 @@
+=== EXACT C++/GMP INDEPENDENT VERIFICATION OF ALL 5 r=4 RECORD WITNESSES (q = 5..9) ===
+
+Verifying q=5 (AG(3,2) = SQS(8) + E2): m=10 (m0=8, t=2), D=1 -> delta_3*(K_5^(4)) >= 9/10
+    [EXACT GMP 15-TYPE PROOF] |B0|=14 maxD=1 alpha(B0)=4 (exhaustive: 0 indep 5-sets) all_edges_covered=YES profiles=12 min(prof.y)=0
+    [EXACT GMP POLY PROOF]    b_ord(s).y = s^2*(-2208*s^2 + -6240*s + -960) < 0 for ALL s>=3 -> PASS
+    [CONCRETE FINITE H_3 CHECK] N=30 triples=4060 max_miss=3<=3 min_codeg=24 allowed_edges=25866 24*sum(y)=-355968 == poly(s) < 0 -> PASS
+    [EXHAUSTIVE GMP CLIQUE CHECK] allowed_rows=646 covered=646/646 cliques=1312 min(c.y)=0 -> PASS
+
+Verifying q=6 (SA_MaxPack(12)_a5 + E2): m=14 (m0=12, t=2), D=1 -> delta_3*(K_6^(4)) >= 13/14
+    [EXACT GMP 15-TYPE PROOF] |B0|=51 maxD=1 alpha(B0)=5 (exhaustive: 0 indep 6-sets) all_edges_covered=YES profiles=12 min(prof.y)=0
+    [EXACT GMP POLY PROOF]    b_ord(s).y = s^2*(-1328*s^2 + -8832*s + -2176) < 0 for ALL s>=3 -> PASS
+    [CONCRETE FINITE H_3 CHECK] N=42 triples=11480 max_miss=3<=3 min_codeg=36 allowed_edges=106980 24*sum(y)=-365616 == poly(s) < 0 -> PASS
+    [EXHAUSTIVE GMP CLIQUE CHECK] allowed_rows=2224 covered=2224/2224 cliques=12472 min(c.y)=0 -> PASS
+
+Verifying q=7 (PSL(2,19) SQS(20)_a6 + E4): m=24 (m0=20, t=4), D=1 -> delta_3*(K_7^(4)) >= 23/24
+    [EXACT GMP 15-TYPE PROOF] |B0|=285 maxD=1 alpha(B0)=6 (exhaustive: 0 indep 7-sets) all_edges_covered=YES profiles=22 min(prof.y)=0
+    [EXACT GMP POLY PROOF]    b_ord(s).y = s^2*(-176112*s^2 + -2288736*s + 44160) < 0 for ALL s>=3 -> PASS
+
+Verifying q=8 (AG(5,2) = SQS(32)_a7 + E6): m=38 (m0=32, t=6), D=1 -> delta_3*(K_8^(4)) >= 37/38
+    [EXACT GMP 15-TYPE PROOF] |B0|=1240 maxD=1 alpha(B0)=7 (exhaustive: 0 indep 8-sets) all_edges_covered=YES profiles=31 min(prof.y)=0
+    [EXACT GMP POLY PROOF]    b_ord(s).y = s^2*(-8571808*s^2 + -80618136*s + 10515184) < 0 for ALL s>=3 -> PASS
+
+Verifying q=9 (AG(5,2) = SQS(32)_a7 + E14): m=46 (m0=32, t=14), D=1 -> delta_3*(K_9^(4)) >= 45/46
+    [EXACT GMP 15-TYPE PROOF] |B0|=1240 maxD=1 alpha(B0)=7 (exhaustive: 0 indep 8-sets) all_edges_covered=YES profiles=37 min(prof.y)=0
+    [EXACT GMP POLY PROOF]    b_ord(s).y = s^2*(-284160*s^2 + -2979072*s + -53760) < 0 for ALL s>=3 -> PASS
+
+ALL 5 r=4 RECORD WITNESSES (q = 5..9) INDEPENDENTLY CERTIFIED BY EXACT C++/GMP VERIFIER!

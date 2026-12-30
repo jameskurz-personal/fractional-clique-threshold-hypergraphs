@@ -1,0 +1,214 @@
+module
+
+public import FractionalCliqueThreshold
+
+/-!
+# Axiom and Signature Audit for `FractionalCliqueThreshold`
+
+Author: James Kurz (james.kurz@gmail.com, ORCID: 0009-0005-1784-7675), Independent Researcher.
+
+Verifies exact type signatures and axiom dependencies for all core theorems across the
+four modules. Every audited declaration must depend strictly on a subset of
+`[propext, Classical.choice, Quot.sound]` with zero `sorry`, zero `Lean.ofReduceBool`,
+and zero warnings.
+-/
+
+-- Module 1: FarkasDuality
+#check @FractionalCliqueThreshold.no_fractional_decomp_of_dual
+#print axioms FractionalCliqueThreshold.no_fractional_decomp_of_dual
+#check @FractionalCliqueThreshold.no_fractional_decomp_of_int_dual
+#print axioms FractionalCliqueThreshold.no_fractional_decomp_of_int_dual
+#check @FractionalCliqueThreshold.ordered_target_neg_for_all_s_ge_two
+#print axioms FractionalCliqueThreshold.ordered_target_neg_for_all_s_ge_two
+#check @FractionalCliqueThreshold.profileCounts_sum_eq_choose3
+#print axioms FractionalCliqueThreshold.profileCounts_sum_eq_choose3
+#check @FractionalCliqueThreshold.eightClass_ordered_total_eq
+#print axioms FractionalCliqueThreshold.eightClass_ordered_total_eq
+#check @FractionalCliqueThreshold.blowup_min_codegree
+#print axioms FractionalCliqueThreshold.blowup_min_codegree
+
+-- Module 2: CorrectionAlgebra
+#check @FractionalCliqueThreshold.exact_reciprocal_residual
+#print axioms FractionalCliqueThreshold.exact_reciprocal_residual
+#check @FractionalCliqueThreshold.exact_correction_mass_identity
+#print axioms FractionalCliqueThreshold.exact_correction_mass_identity
+#check @FractionalCliqueThreshold.choose_resampling_identity
+#print axioms FractionalCliqueThreshold.choose_resampling_identity
+#check @FractionalCliqueThreshold.q_subset_resampling_preserves_mass
+#print axioms FractionalCliqueThreshold.q_subset_resampling_preserves_mass
+#check @FractionalCliqueThreshold.fair_sign_fourth_power_avg
+#print axioms FractionalCliqueThreshold.fair_sign_fourth_power_avg
+#check @FractionalCliqueThreshold.hypercontractivity_step
+#print axioms FractionalCliqueThreshold.hypercontractivity_step
+#check @FractionalCliqueThreshold.holder_l1_l2_l4
+#print axioms FractionalCliqueThreshold.holder_l1_l2_l4
+#check @FractionalCliqueThreshold.pos_part_mean_lower_bound
+#print axioms FractionalCliqueThreshold.pos_part_mean_lower_bound
+
+-- Module 3: CertifiedWitnesses (r = 3, q = 4..12)
+#check @FractionalCliqueThreshold.profileDot_nonneg_of_allProfilesNonneg
+#print axioms FractionalCliqueThreshold.profileDot_nonneg_of_allProfilesNonneg
+#check @FractionalCliqueThreshold.pg23_card
+#print axioms FractionalCliqueThreshold.pg23_card
+#check @FractionalCliqueThreshold.pg23_maxCodeg
+#print axioms FractionalCliqueThreshold.pg23_maxCodeg
+#check @FractionalCliqueThreshold.ag23_card
+#print axioms FractionalCliqueThreshold.ag23_card
+#check @FractionalCliqueThreshold.ag23_maxCodeg
+#print axioms FractionalCliqueThreshold.ag23_maxCodeg
+#check @FractionalCliqueThreshold.sts15a6_card
+#print axioms FractionalCliqueThreshold.sts15a6_card
+#check @FractionalCliqueThreshold.sts15a6_maxCodeg
+#print axioms FractionalCliqueThreshold.sts15a6_maxCodeg
+#check @FractionalCliqueThreshold.sts21a8_card
+#print axioms FractionalCliqueThreshold.sts21a8_card
+#check @FractionalCliqueThreshold.sts21a8_maxCodeg
+#print axioms FractionalCliqueThreshold.sts21a8_maxCodeg
+#check @FractionalCliqueThreshold.q4_maxCodeg_eq
+#print axioms FractionalCliqueThreshold.q4_maxCodeg_eq
+#check @FractionalCliqueThreshold.q4_allCliques_nonneg
+#print axioms FractionalCliqueThreshold.q4_allCliques_nonneg
+#check @FractionalCliqueThreshold.q4_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q4_target_neg_all_s
+#check @FractionalCliqueThreshold.q4_density
+#print axioms FractionalCliqueThreshold.q4_density
+#check @FractionalCliqueThreshold.q5_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.q5_profileDot_nonneg
+#check @FractionalCliqueThreshold.q5_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q5_target_neg_all_s
+#check @FractionalCliqueThreshold.q6_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.q6_profileDot_nonneg
+#check @FractionalCliqueThreshold.q6_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q6_target_neg_all_s
+#check @FractionalCliqueThreshold.q7_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.q7_profileDot_nonneg
+#check @FractionalCliqueThreshold.q7_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q7_target_neg_all_s
+#check @FractionalCliqueThreshold.q8_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.q8_profileDot_nonneg
+#check @FractionalCliqueThreshold.q8_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q8_target_neg_all_s
+#check @FractionalCliqueThreshold.q9_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.q9_profileDot_nonneg
+#check @FractionalCliqueThreshold.q9_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q9_target_neg_all_s
+#check @FractionalCliqueThreshold.q10_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.q10_profileDot_nonneg
+#check @FractionalCliqueThreshold.q10_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q10_target_neg_all_s
+#check @FractionalCliqueThreshold.q11_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.q11_profileDot_nonneg
+#check @FractionalCliqueThreshold.q11_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q11_target_neg_all_s
+#check @FractionalCliqueThreshold.q12_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.q12_profileDot_nonneg
+#check @FractionalCliqueThreshold.q12_target_neg_all_s
+#print axioms FractionalCliqueThreshold.q12_target_neg_all_s
+
+-- Module 4: CertifiedWitnessesR4 (r = 4, q = 5..9)
+#check @FractionalCliqueThreshold.profileCountsR4_sum_eq_choose4
+#print axioms FractionalCliqueThreshold.profileCountsR4_sum_eq_choose4
+#check @FractionalCliqueThreshold.profileDotR4_nonneg_of_allProfilesR4Nonneg
+#print axioms FractionalCliqueThreshold.profileDotR4_nonneg_of_allProfilesR4Nonneg
+#check @FractionalCliqueThreshold.fifteenClass_ordered_total_eq
+#print axioms FractionalCliqueThreshold.fifteenClass_ordered_total_eq
+#check @FractionalCliqueThreshold.ordered_target_r4_neg_for_all_s_ge_three
+#print axioms FractionalCliqueThreshold.ordered_target_r4_neg_for_all_s_ge_three
+#check @FractionalCliqueThreshold.blowup_min_codegree_r4
+#print axioms FractionalCliqueThreshold.blowup_min_codegree_r4
+#check @FractionalCliqueThreshold.tripleCodeg_le_one_of_mergeSort_strictlySorted
+#print axioms FractionalCliqueThreshold.tripleCodeg_le_one_of_mergeSort_strictlySorted
+#check @FractionalCliqueThreshold.tripleCodeg_le_one_of_xorZero
+#print axioms FractionalCliqueThreshold.tripleCodeg_le_one_of_xorZero
+#check @FractionalCliqueThreshold.sqs8_card
+#print axioms FractionalCliqueThreshold.sqs8_card
+#check @FractionalCliqueThreshold.sqs8_valid
+#print axioms FractionalCliqueThreshold.sqs8_valid
+#check @FractionalCliqueThreshold.sqs8_tripleCodeg_le_one
+#print axioms FractionalCliqueThreshold.sqs8_tripleCodeg_le_one
+#check @FractionalCliqueThreshold.sqs8_exists_tripleCodeg_one
+#print axioms FractionalCliqueThreshold.sqs8_exists_tripleCodeg_one
+#check @FractionalCliqueThreshold.maxPack12_card
+#print axioms FractionalCliqueThreshold.maxPack12_card
+#check @FractionalCliqueThreshold.maxPack12_valid
+#print axioms FractionalCliqueThreshold.maxPack12_valid
+#check @FractionalCliqueThreshold.maxPack12_tripleCodeg_le_one
+#print axioms FractionalCliqueThreshold.maxPack12_tripleCodeg_le_one
+#check @FractionalCliqueThreshold.maxPack12_exists_tripleCodeg_one
+#print axioms FractionalCliqueThreshold.maxPack12_exists_tripleCodeg_one
+#check @FractionalCliqueThreshold.sqs20_card
+#print axioms FractionalCliqueThreshold.sqs20_card
+#check @FractionalCliqueThreshold.sqs20_valid
+#print axioms FractionalCliqueThreshold.sqs20_valid
+#check @FractionalCliqueThreshold.sqs20_tripleCodeg_le_one
+#print axioms FractionalCliqueThreshold.sqs20_tripleCodeg_le_one
+#check @FractionalCliqueThreshold.sqs20_exists_tripleCodeg_one
+#print axioms FractionalCliqueThreshold.sqs20_exists_tripleCodeg_one
+#check @FractionalCliqueThreshold.sqs32_card
+#print axioms FractionalCliqueThreshold.sqs32_card
+#check @FractionalCliqueThreshold.sqs32_valid
+#print axioms FractionalCliqueThreshold.sqs32_valid
+#check @FractionalCliqueThreshold.sqs32_tripleCodeg_le_one
+#print axioms FractionalCliqueThreshold.sqs32_tripleCodeg_le_one
+#check @FractionalCliqueThreshold.sqs32_exists_tripleCodeg_one
+#print axioms FractionalCliqueThreshold.sqs32_exists_tripleCodeg_one
+#check @FractionalCliqueThreshold.r4_q5_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.r4_q5_profileDot_nonneg
+#check @FractionalCliqueThreshold.r4_q5_polyA_eq
+#print axioms FractionalCliqueThreshold.r4_q5_polyA_eq
+#check @FractionalCliqueThreshold.r4_q5_polyB_eq
+#print axioms FractionalCliqueThreshold.r4_q5_polyB_eq
+#check @FractionalCliqueThreshold.r4_q5_polyC_eq
+#print axioms FractionalCliqueThreshold.r4_q5_polyC_eq
+#check @FractionalCliqueThreshold.r4_q5_target_neg_all_s
+#print axioms FractionalCliqueThreshold.r4_q5_target_neg_all_s
+#check @FractionalCliqueThreshold.r4_q5_density
+#print axioms FractionalCliqueThreshold.r4_q5_density
+#check @FractionalCliqueThreshold.r4_q6_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.r4_q6_profileDot_nonneg
+#check @FractionalCliqueThreshold.r4_q6_polyA_eq
+#print axioms FractionalCliqueThreshold.r4_q6_polyA_eq
+#check @FractionalCliqueThreshold.r4_q6_polyB_eq
+#print axioms FractionalCliqueThreshold.r4_q6_polyB_eq
+#check @FractionalCliqueThreshold.r4_q6_polyC_eq
+#print axioms FractionalCliqueThreshold.r4_q6_polyC_eq
+#check @FractionalCliqueThreshold.r4_q6_target_neg_all_s
+#print axioms FractionalCliqueThreshold.r4_q6_target_neg_all_s
+#check @FractionalCliqueThreshold.r4_q6_density
+#print axioms FractionalCliqueThreshold.r4_q6_density
+#check @FractionalCliqueThreshold.r4_q7_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.r4_q7_profileDot_nonneg
+#check @FractionalCliqueThreshold.r4_q7_polyA_eq
+#print axioms FractionalCliqueThreshold.r4_q7_polyA_eq
+#check @FractionalCliqueThreshold.r4_q7_polyB_eq
+#print axioms FractionalCliqueThreshold.r4_q7_polyB_eq
+#check @FractionalCliqueThreshold.r4_q7_polyC_eq
+#print axioms FractionalCliqueThreshold.r4_q7_polyC_eq
+#check @FractionalCliqueThreshold.r4_q7_target_neg_all_s
+#print axioms FractionalCliqueThreshold.r4_q7_target_neg_all_s
+#check @FractionalCliqueThreshold.r4_q7_density
+#print axioms FractionalCliqueThreshold.r4_q7_density
+#check @FractionalCliqueThreshold.r4_q8_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.r4_q8_profileDot_nonneg
+#check @FractionalCliqueThreshold.r4_q8_polyA_eq
+#print axioms FractionalCliqueThreshold.r4_q8_polyA_eq
+#check @FractionalCliqueThreshold.r4_q8_polyB_eq
+#print axioms FractionalCliqueThreshold.r4_q8_polyB_eq
+#check @FractionalCliqueThreshold.r4_q8_polyC_eq
+#print axioms FractionalCliqueThreshold.r4_q8_polyC_eq
+#check @FractionalCliqueThreshold.r4_q8_target_neg_all_s
+#print axioms FractionalCliqueThreshold.r4_q8_target_neg_all_s
+#check @FractionalCliqueThreshold.r4_q8_density
+#print axioms FractionalCliqueThreshold.r4_q8_density
+#check @FractionalCliqueThreshold.r4_q9_profileDot_nonneg
+#print axioms FractionalCliqueThreshold.r4_q9_profileDot_nonneg
+#check @FractionalCliqueThreshold.r4_q9_polyA_eq
+#print axioms FractionalCliqueThreshold.r4_q9_polyA_eq
+#check @FractionalCliqueThreshold.r4_q9_polyB_eq
+#print axioms FractionalCliqueThreshold.r4_q9_polyB_eq
+#check @FractionalCliqueThreshold.r4_q9_polyC_eq
+#print axioms FractionalCliqueThreshold.r4_q9_polyC_eq
+#check @FractionalCliqueThreshold.r4_q9_target_neg_all_s
+#print axioms FractionalCliqueThreshold.r4_q9_target_neg_all_s
+#check @FractionalCliqueThreshold.r4_q9_density
+#print axioms FractionalCliqueThreshold.r4_q9_density

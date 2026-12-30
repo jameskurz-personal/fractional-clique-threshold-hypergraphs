@@ -1,0 +1,41 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-and-gmp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install GMP
+        run: sudo apt-get update && sudo apt-get install -y libgmp-dev
+      - name: Run Python verifiers
+        run: ./verify_all.sh --python-only
+      - name: Compile and run C++/GMP witness verifiers
+        run: |
+          g++ -O3 -std=c++20 scripts/verify_witnesses_gmp.cpp -lgmpxx -lgmp -o "$RUNNER_TEMP/verify_witnesses_gmp"
+          "$RUNNER_TEMP/verify_witnesses_gmp" data/record_witnesses_q4_to_q12.json
+          g++ -O3 -std=c++20 scripts/verify_r4_witnesses_gmp.cpp -lgmpxx -lgmp -o "$RUNNER_TEMP/verify_r4_witnesses_gmp"
+          "$RUNNER_TEMP/verify_r4_witnesses_gmp" data/record_r4_witnesses.json
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and verify Lean 4 companion formalization
+        working-directory: lean
+        run: |
+          lake exe cache get || true
+          lake build
+          lake env leanchecker FractionalCliqueThreshold
+          lake env leanchecker Audit

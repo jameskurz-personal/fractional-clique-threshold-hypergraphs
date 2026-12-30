@@ -1,0 +1,13 @@
+# Build artifacts
+lean/.lake/
+*.aux
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+__pycache__/
+*.pyc
+.DS_Store
+verify_witnesses_gmp

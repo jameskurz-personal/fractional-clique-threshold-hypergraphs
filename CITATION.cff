@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, certificates, or formalization, please cite it as below."
+title: "The Logarithmic Codegree Threshold for Fractional Clique Decompositions of Dense Hypergraphs"
+type: software
+version: "1.0.0"
+repository-code: "https://github.com/jameskurz-personal/fractional-clique-threshold-hypergraphs"
+authors:
+  - family-names: Kurz
+    given-names: James
+    email: james.kurz@gmail.com
+    orcid: "https://orcid.org/0009-0005-1784-7675"
+    affiliation: "Independent Researcher"
+license: MIT
+date-released: "2026-12-30"
+keywords:
+  - extremal combinatorics
+  - hypergraph decompositions
+  - fractional clique decompositions
+  - codegree threshold
+  - Farkas duality
+  - Lean 4
+abstract: >-
+  Determines the sharp asymptotic order of the fractional clique decomposition codegree
+  threshold for every fixed uniformity r >= 3:
+  1 - C_r (log q) / q^{r-1} <= delta*_{r-1}(K_q^(r)) <= 1 - c_r (log q) / q^{r-1}
+  for all q >= q_0(r). Includes seed-free approximate decompositions, 14 GMP- and
+  Lean-certified blow-up dual lower bounds across r = 3 (q = 4..12, recovering 3/4 for
+  q = 4 and proving 6/7 through 24/25 for 5 <= q <= 12) and r = 4 (Rule-B bounds for
+  q = 5..9: 9/10, 13/14, 23/24, 37/38, 45/46), deterministic Python and C++/GMP
+  verifiers, and a zero-sorry Lean 4.37.0 companion formalization (6 files, 2,402 lines,
+  96 audited declarations).

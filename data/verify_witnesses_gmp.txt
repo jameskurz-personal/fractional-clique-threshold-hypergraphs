@@ -1,0 +1,23 @@
+=== EXACT C++/GMP INDEPENDENT VERIFICATION OF ALL 9 RECORD WITNESSES (q = 4..12) ===
+Verifying q=4 (labelled_mixed_m8_D2): m=8, D=2 -> delta_2*(K_4^(3)) >= 3/4
+    [EXHAUSTIVE GMP CLIQUE CHECK] D=2 allowed_rows=91 covered=91/91 cliques=127 min(c.y)=0 slope=-45978 int=-86052 -> PASS
+Verifying q=5 (PG(2,3) + E1): m=14, D=2 -> delta_2*(K_5^(3)) >= 6/7
+    [EXACT GMP 8-TYPE PROOF] |B0|=52 maxD=2 alpha(B0)<=4 (exhaustive: 0 indep 5-sets) all_edges_covered=YES profiles=7 min(prof.y)=0 slope=-429 int=-2847 (all s>=2 < 0) -> PASS
+    [EXHAUSTIVE GMP CLIQUE CHECK] D=2 allowed_rows=494 covered=494/494 cliques=3042 min(c.y)=0 slope=-429 int=-2847 -> PASS
+Verifying q=6 (AG(2,3) + E2): m=11, D=1 -> delta_2*(K_6^(3)) >= 10/11
+    [EXACT GMP 8-TYPE PROOF] |B0|=12 maxD=1 alpha(B0)<=4 (exhaustive: 0 indep 5-sets) all_edges_covered=YES profiles=14 min(prof.y)=0 slope=-36 int=-450 (all s>=2 < 0) -> PASS
+    [EXHAUSTIVE GMP CLIQUE CHECK] D=1 allowed_rows=263 covered=263/263 cliques=2511 min(c.y)=0 slope=-36 int=-450 -> PASS
+Verifying q=7 (AG(2,3) + E4): m=13, D=1 -> delta_2*(K_7^(3)) >= 12/13
+    [EXACT GMP 8-TYPE PROOF] |B0|=12 maxD=1 alpha(B0)<=4 (exhaustive: 0 indep 5-sets) all_edges_covered=YES profiles=26 min(prof.y)=0 slope=-72 int=-18360 (all s>=2 < 0) -> PASS
+    [EXHAUSTIVE GMP CLIQUE CHECK] D=1 allowed_rows=430 covered=430/430 cliques=14566 min(c.y)=0 slope=-72 int=-18360 -> PASS
+Verifying q=8 (STS(15)_a6 + E1): m=16, D=1 -> delta_2*(K_8^(3)) >= 15/16
+    [EXACT GMP 8-TYPE PROOF] |B0|=35 maxD=1 alpha(B0)<=6 (exhaustive: 0 indep 7-sets) all_edges_covered=YES profiles=10 min(prof.y)=0 slope=-90 int=-5580 (all s>=2 < 0) -> PASS
+Verifying q=9 (STS(15)_a6 + E3): m=18, D=1 -> delta_2*(K_9^(3)) >= 17/18
+    [EXACT GMP 8-TYPE PROOF] |B0|=35 maxD=1 alpha(B0)<=6 (exhaustive: 0 indep 7-sets) all_edges_covered=YES profiles=30 min(prof.y)=0 slope=-591 int=-12213 (all s>=2 < 0) -> PASS
+Verifying q=10 (STS(15)_a6 + E5): m=20, D=1 -> delta_2*(K_10^(3)) >= 19/20
+    [EXACT GMP 8-TYPE PROOF] |B0|=35 maxD=1 alpha(B0)<=6 (exhaustive: 0 indep 7-sets) all_edges_covered=YES profiles=56 min(prof.y)=0 slope=-1065 int=-30585 (all s>=2 < 0) -> PASS
+Verifying q=11 (STS(21)_a8 + E2): m=23, D=1 -> delta_2*(K_11^(3)) >= 22/23
+    [EXACT GMP 8-TYPE PROOF] |B0|=70 maxD=1 alpha(B0)<=8 (exhaustive: 0 indep 9-sets) all_edges_covered=YES profiles=24 min(prof.y)=0 slope=-347382 int=-11858994 (all s>=2 < 0) -> PASS
+Verifying q=12 (STS(21)_a8 + E4): m=25, D=1 -> delta_2*(K_12^(3)) >= 24/25
+    [EXACT GMP 8-TYPE PROOF] |B0|=70 maxD=1 alpha(B0)<=8 (exhaustive: 0 indep 9-sets) all_edges_covered=YES profiles=59 min(prof.y)=0 slope=-53136 int=-998748 (all s>=2 < 0) -> PASS
+ALL 9 RECORD WITNESSES (q = 4..12) INDEPENDENTLY CERTIFIED BY EXACT C++/GMP VERIFIER!
